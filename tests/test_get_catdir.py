@@ -22,6 +22,15 @@ def test_whitelisted_passthrough_does_not_warn():
 
 
 def test_unknown_name_passes_through_with_warning():
-    # GLADEplus is absent from the legacy whitelist; it used to raise ValueError.
-    with pytest.warns(UserWarning, match="not in the built-in whitelist"):
+    # An unregistered name used to raise ValueError; now it resolves to its own
+    # directory with a warning (Phase 1 registry replaces the Phase 0 pass-through).
+    with pytest.warns(UserWarning, match="not registered"):
+        assert get_CatDir("TOTALLYUNKNOWNCAT") == "TOTALLYUNKNOWNCAT"
+
+
+def test_gladeplus_is_now_a_registered_builtin():
+    # GLADEplus was the catalog that forced the marshal vendored reader; it is now
+    # a built-in registry entry (with a column map), so it resolves without warning.
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
         assert get_CatDir("GLADEplus") == "GLADEplus"

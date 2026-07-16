@@ -7,22 +7,26 @@ import warnings
 import pytest
 
 import catsHTM
+from catsHTM import registry
 
 
 @pytest.fixture(autouse=True)
 def _clear_index_cache():
     """``script.py`` caches loaded index files in a module-level dict keyed by
-    ``<cat>_HTM``. Clear it around every test so fixtures with reused catalog
-    names never see a stale index."""
+    ``<cat>_HTM``; the registry warns once per unknown name. Clear both around
+    every test so fixtures with reused catalog names stay isolated."""
     catsHTM.script.d.clear()
+    registry._warned_unknown.clear()
     yield
     catsHTM.script.d.clear()
+    registry._warned_unknown.clear()
 
 
 @pytest.fixture
 def suppress_whitelist_warning():
-    """Silence the Phase-0 'name not in whitelist' warning for tests that use
-    synthetic catalog names on purpose."""
+    """Silence the registry's 'catalog not registered' / 'no column map' warnings
+    for tests that use unregistered synthetic catalog names on purpose."""
     with warnings.catch_warnings():
-        warnings.filterwarnings("ignore", message=".*not in the built-in whitelist.*")
+        warnings.filterwarnings("ignore", message=".*not registered.*")
+        warnings.filterwarnings("ignore", message=".*no column map.*")
         yield

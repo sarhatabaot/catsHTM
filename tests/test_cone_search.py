@@ -9,6 +9,8 @@ import pytest
 from synthcat import DEC_DEG, RA_DEG, write_catshtm
 
 import catsHTM
+from catsHTM import registry
+from catsHTM.registry import Catalog
 
 
 @pytest.mark.usefixtures("suppress_whitelist_warning")
@@ -66,3 +68,46 @@ def test_cone_search_wide_radius_keeps_offset_source(tmp_path):
     )
 
     assert np.atleast_2d(cat).shape[0] == 1
+
+
+def test_registered_catalog_needs_no_mat_and_names_columns(tmp_path):
+    """The Phase 1 payoff: register a catalog with a column map, ship no .mat, and
+    cone_search still works — MATLAB is no longer required — and returns the
+    configured column names."""
+    write_catshtm(tmp_path, "MYSURVEY", {5: 19.3}, write_mat=False)  # note: no .mat
+    try:
+        registry.register(Catalog(name="MYSURVEY", columns={"ra": 0, "dec": 1, "mag": 5}))
+        cat, colcell, colunits = catsHTM.cone_search(
+            "MYSURVEY",
+            math.radians(RA_DEG),
+            math.radians(DEC_DEG),
+            10.0,
+            catalogs_dir=str(tmp_path),
+        )
+        cat = np.atleast_2d(cat)
+        assert cat.shape[0] == 1
+        assert cat[0, 5] == pytest.approx(19.3)
+        # names come from the descriptor; unmapped columns get generic names
+        assert colcell[0] == "ra" and colcell[1] == "dec" and colcell[5] == "mag"
+        assert colcell[2] == "col2"
+    finally:
+        registry._REGISTRY.pop("MYSURVEY", None)
+
+
+def test_registered_ncat_in_file_is_honored(tmp_path):
+    """A catalog with a non-default trixels-per-file grouping addresses the right
+    file. With ncat_in_file=8, leaf id 0 -> ds 1 -> file floor(1/8)*8 = 0, matching
+    the fixture's _000000 file."""
+    write_catshtm(tmp_path, "GROUP8", {}, write_mat=False)
+    try:
+        registry.register(Catalog(name="GROUP8", ncat_in_file=8, columns={"ra": 0, "dec": 1}))
+        cat, _, _ = catsHTM.cone_search(
+            "GROUP8",
+            math.radians(RA_DEG),
+            math.radians(DEC_DEG),
+            10.0,
+            catalogs_dir=str(tmp_path),
+        )
+        assert np.atleast_2d(cat).shape[0] == 1
+    finally:
+        registry._REGISTRY.pop("GROUP8", None)

@@ -37,13 +37,16 @@ def write_catshtm(
     ra_deg: float = RA_DEG,
     dec_deg: float = DEC_DEG,
     col_names: list[str] | None = None,
+    write_mat: bool = True,
 ) -> Path:
     """Write a one-source synthetic catalog ``cat`` under ``catalogs_dir``.
 
     ``values`` maps column index -> value for the single source's row (column 0 is
     RA, column 1 is Dec, both in radians, and are set for you). Returns the
     catalog directory. The catalog name doubles as its directory (matches
-    ``get_CatDir`` pass-through for non-whitelisted names).
+    ``get_CatDir`` pass-through for non-whitelisted names). Set ``write_mat=False``
+    to omit the ``.mat`` column map — useful for exercising a registry catalog
+    whose columns come from its descriptor instead.
     """
     values = values or {}
     cat_dir = catalogs_dir / cat
@@ -69,12 +72,13 @@ def write_catshtm(
         f.create_dataset("htm_000001", data=row)
 
     # Column map as a (1, n_cols) MATLAB cell array, matching the upstream reader.
-    names = col_names or (["RA", "Dec"] + [f"col{i}" for i in range(2, n_cols)])
-    colcell = np.empty((1, n_cols), dtype=object)
-    colunits = np.empty((1, n_cols), dtype=object)
-    for i in range(n_cols):
-        colcell[0, i] = names[i]
-        colunits[0, i] = "rad" if i < 2 else ""
-    savemat(str(cat_dir / f"{cat}_htmColCell.mat"), {"ColCell": colcell, "ColUnits": colunits})
+    if write_mat:
+        names = col_names or (["RA", "Dec"] + [f"col{i}" for i in range(2, n_cols)])
+        colcell = np.empty((1, n_cols), dtype=object)
+        colunits = np.empty((1, n_cols), dtype=object)
+        for i in range(n_cols):
+            colcell[0, i] = names[i]
+            colunits[0, i] = "rad" if i < 2 else ""
+        savemat(str(cat_dir / f"{cat}_htmColCell.mat"), {"ColCell": colcell, "ColUnits": colunits})
 
     return cat_dir
