@@ -5,6 +5,7 @@ A python implementation of catsHTM.m
 #print __doc__
 
 import math
+import warnings
 import tqdm
 import numpy as np
 from . import celestial
@@ -14,7 +15,7 @@ import os.path
 import h5py
 from . import class_HDF5
 import time
-import pdb
+# import pdb  # debug leftover, neutralized in Phase 0
 #import mat73
 import hdf5storage
 #import time
@@ -74,7 +75,16 @@ def get_CatDir(CatName):
         CatDir = './ZTF/ztfDR1var'
     elif CatName not in ['AKARI', 'APASS', 'Cosmos', 'FIRST', 'NVSS', 'PS1', 'PTFpc', 'PGC', 'ROSATfsc', 'SkyMapper', 'UCAC4',
                          'WISE', 'XMM','NOAO']:
-        raise ValueError('you need to specify a valid name for the catalog (see README file for list of available catalogs and names)')
+        # Phase 0 unblock: names absent from the legacy whitelist (e.g. GLADEplus)
+        # used to raise here, which is why marshal had to vendor its own reader.
+        # Pass unknown names through as their own directory so any HDF5/HTM catalog
+        # resolves; a real catalog registry replaces this in Phase 1 (DESIGN.md §5).
+        warnings.warn(
+            "catsHTM: catalog name {0!r} is not in the built-in whitelist; "
+            "treating it as its own directory name.".format(CatName),
+            stacklevel=2,
+        )
+        CatDir = CatName
     else:
         CatDir = CatName
     return CatDir
@@ -811,7 +821,7 @@ def Example_QueryAllFun(Cat1,Ind,Cat2,IndCatMinDist,i,additionnal_args=None):
         np.savetxt("./Cat1_" + str(i) + '.txt', Cat1)
     print('***********************************************')
     print('press "c" to continue, "q" to quit')
-    pdb.set_trace()
+    # pdb.set_trace()  # debug leftover, neutralized in Phase 0
     return Cat1
 
 def xmatch_2cats(Catname1,Catname2,Search_radius=2,QueryAllFun=None,QueryAllFunPar=None,
@@ -958,7 +968,7 @@ def xmatch_2cats(Catname1,Catname2,Search_radius=2,QueryAllFun=None,QueryAllFunP
         if Debug == True:
             print('I will stop at the following indexes, if the trixels exists, to debug, ok? press c to continue',
                   [Nh1//1000,Nh1//200,Nh1 // 100, Nh1 //10, Nh1 //4, Nh1 //3, Nh1 // 2, Nh1 // 1.5])
-            pdb.set_trace()
+            # pdb.set_trace()  # debug leftover, neutralized in Phase 0
         for i in tqdm.tqdm(range(Nh1)): #for each trixels in the highest level of Cat1
             #print("Level1['ptr'][Nh1-1] is",Level1['ptr'][Nh1-1])
             #print("Level1['ptr'][i] is",Level1['ptr'][i])
@@ -1158,7 +1168,7 @@ def xmatch_2cats(Catname1,Catname2,Search_radius=2,QueryAllFun=None,QueryAllFunP
                             print('******** i={0} ********'.format(i))
                             print('I am saving Cat2matched')
                             np.savetxt(output+'Cat2matched_{0}_4debug.txt'.format(i),Cat2matched) #pas ok
-                            pdb.set_trace()
+                            # pdb.set_trace()  # debug leftover, neutralized in Phase 0
                     #print('Cat2matched at the index of IndCatMinDist is',Cat2matched[IndCatMinDist!=1])
                     #print('IndCatMinDist', IndCatMinDist)
                     #pdb.set_trace()
@@ -1240,7 +1250,7 @@ def xmatch_2cats(Catname1,Catname2,Search_radius=2,QueryAllFun=None,QueryAllFunP
                         #    pdb.set_trace()
                             #if Verbose is True:
                             print('The entries from catalog_1 ({0}) :{1}, cross-matched in catalog_2 ({2}) are {3}'.format(Catname1,cross_matching_result_intermediate_cat1,Catname2,cross_matching_result_intermediate_cat2))
-                            pdb.set_trace()
+                            # pdb.set_trace()  # debug leftover, neutralized in Phase 0
                             #print('cross_matching_result is',cross_matching_result)
                             #print('Is the cross_matching_result the size of Ind?')#yes
                             #print(np.shape(cross_matching_result))

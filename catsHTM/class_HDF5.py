@@ -16,7 +16,7 @@ called this way from HDF5 import HDF5
 import h5py
 #import pdb
 import numpy as np
-import pdb
+# import pdb  # debug leftover, neutralized in Phase 0
 import os
 
 class HDF5(object):

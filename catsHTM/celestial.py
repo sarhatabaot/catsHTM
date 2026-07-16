@@ -5,7 +5,7 @@ A python implementation of the celestial functions
 #print __doc__
 import math
 import numpy as np
-import pdb
+# import pdb  # debug leftover, neutralized in Phase 0
 import sys
 #sys.setrecursionlimit(100000)
 def cone_in_polysphere(PolesLong,PolesLat,Long,Lat,Radius):
