@@ -1,12 +1,20 @@
 # catsHTM
 The `catsHTM` package is a tool for fast accessing and cross-matching large astronomical catalogs, originally written in `Matlab` by Eran O. Ofek. Here we present the Python version. 
 
-[![PyPI](https://img.shields.io/pypi/v/catsHTM.svg?style=flat-square)](https://pypi.python.org/pypi/catsHTM)
-
 ```python
 >>> import catsHTM
 >>> catsHTM.cone_search('FIRST',0,0,500)
 ```
+
+> **This is `catsHTM-py`** — a modernized hard fork of
+> [`maayane/catsHTM`](https://github.com/maayane/catsHTM), maintained at
+> [`sarhatabaot/catsHTM`](https://github.com/sarhatabaot/catsHTM). The **import**
+> package is still `catsHTM`; the **distribution** is `catshtm-py`. It targets
+> Python ≥3.10, uses `uv` for tooling, ships a real test suite, and adds a
+> **pluggable catalog registry** so a new catalog is data, not a code edit (and
+> the MATLAB `.mat` column map is now optional). See [`DESIGN.md`](DESIGN.md) for
+> the rework plan. Original algorithm and HDF5/HTM format by Eran O. Ofek; Python
+> original by Maayane T. Soumagnac.
 ## Documenation
 
 The HDF5/HTM format, designed to store and provide fast access for large astronomical catalogs (with >10^6 rows) is described in the [preliminary documentation](https://webhome.weizmann.ac.il/home/eofek/matlab/doc/catsHTM.html), together with the `Matlab` version.
@@ -33,20 +41,30 @@ The catalogs are available from:
 
 These instruction are for installing the catsHTM **code**, i.e. do not include the installation of the catalogs in HDF5 format. In order to download the catalogs, see section on 'How to obtain the formatted catalogs'.
 
-### pip
+### With uv (recommended)
 
-`pip install catsHTM`
+```sh
+uv add catshtm-py                                   # once published to PyPI
+uv add git+https://github.com/sarhatabaot/catsHTM   # or straight from GitHub
+```
+
+### With pip
+
+`pip install catshtm-py`
+
+The import name is unchanged regardless of how you install:
+
+```python
+import catsHTM
+```
 
 ### Python version
-* `python 2`: higher than `2.7.10`
-* `python 3` (required for the cross-matcher)
+
+* `python >= 3.10`
 
 ### Required python packages
-* `math`
-* `numpy`
-* `scipy`
-* `h5py`
-* `tqdm`
+
+Installed automatically as dependencies: `numpy`, `scipy`, `h5py`, `tqdm`, `hdf5storage`.
 
 ## How to make a cone search with ``catsHTM``?
 
@@ -307,6 +325,37 @@ Currently, the following catalogs are available in this format (alphabetical ord
 * XMM (input name: `XMM`)- 7.3x10^5 sources 3XMM-DR7 (Rosen et al. 2016; A&A 26, 590)
 * ZTF-DR1 stellar variability catalog (input name: `ztfSrcLCDR1`)
 * ZTF-DR1 variable star candidates (input name: `ztfSrcLCDR1`)
+
+## How to add your own catalog? (the registry)
+
+Catalogs live in a **registry** (`catsHTM.registry`). The names above are seeded
+built-ins; adding a new catalog is data, not a code change — and it does **not**
+require the MATLAB `<cat>_htmColCell.mat` column file.
+
+```python
+import catsHTM
+from catsHTM.registry import Catalog, register
+
+register(Catalog(
+    name="MYSURVEY",            # the name you pass to cone_search / xmatch
+    cat_dir="MYSURVEY",         # on-disk subdirectory (defaults to `name`)
+    ncat_in_file=100,           # trixels grouped per HDF5 file
+    columns={"ra": 0, "dec": 1, "mag": 5},  # optional: names the columns, no .mat needed
+))
+
+cat, colcell, colunits = catsHTM.cone_search("MYSURVEY", ra_rad, dec_rad, 10)
+# colcell -> ['ra', 'dec', 'col2', 'col3', 'col4', 'mag', ...]
+```
+
+When a catalog provides a `columns` map, `cone_search` uses it directly and skips
+the `.mat`. If neither a `columns` map nor a `.mat` is present, generic names
+(`col0`, `col1`, …) are returned. The built-in `GLADEplus`, `GAIAEDR3` and `WISE`
+ship with column maps already.
+
+Catalogs can also be contributed by a **plugin** package: expose an
+[entry point](https://packaging.python.org/en/latest/specifications/entry-points/)
+in the group `catshtm.catalogs` pointing at a callable that returns one or more
+`Catalog` objects, and they are registered automatically on `import catsHTM`.
 
 ## How to access the catalog of ZTF variable sources from Ofek et al. 2020 with ``catsHTM``?
 
