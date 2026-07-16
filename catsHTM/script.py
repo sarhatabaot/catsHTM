@@ -11,6 +11,7 @@ import numpy as np
 from . import celestial
 import scipy.io as sio
 from . import params
+from . import registry
 import os.path
 import h5py
 from . import class_HDF5
@@ -31,66 +32,51 @@ except NameError:
 __all__=['cone_search','search_htm_ind','search_sortedlat','sources_match','htm_search_cone','xmatch_2cats','load_trix_by_ind','simplify_list','load_colcell','mfind_bin','match_cats','simplify2','simplify3','Example_QueryAllFun','read_ztf_HDF_matched'] #redefinition of '*' for import *
 
 def get_CatDir(CatName):
-    if CatName == 'TMASS':
-        CatDir = '2MASS'
-    elif CatName == 'TMASSxsc':
-        CatDir = '2MASSxsc'
-    elif CatName == 'DECaLS':
-        CatDir = 'DECaLS/DR5'
-    elif CatName == 'GAIADR1':
-        CatDir = 'GAIA/DR1'
-    elif CatName == 'GAIADR2':
-        CatDir = 'GAIA/DR2'
-    elif CatName == 'GAIAEDR3':
-        CatDir = 'GAIA/DRE3'
-    elif CatName == 'GALEX':
-        CatDir = 'GALEX/DR6Plus7'
-    elif CatName == 'HSCv2':
-        CatDir = 'HST/HSCv2'
-    elif CatName == 'IPHAS':
-        CatDir = 'IPHAS/DR2'
-    elif CatName == 'NEDz':
-        CatDir = 'NED/20180502'
-    elif CatName == 'SDSSDR10':
-        CatDir = 'SDSS/DR10'
-    elif CatName == 'SDSSoffset':
-        CatDir = 'SDSS/DR14offset'
-    elif CatName == 'SpecSDSS':
-        CatDir = 'SpecSDSS/DR14'
-    elif CatName == 'SAGE':
-        CatDir = 'Spitzer/SAGE'
-    elif CatName == 'IRACgc':
-        CatDir = 'Spitzer/IRACgc'
-    elif CatName == 'UKIDSS':
-        CatDir = 'UKIDSS/DR10'
-    elif CatName == 'VISTAviking':
-        CatDir = 'VISTA/Viking/DR2'
-    elif CatName == 'VSTatlas':
-        CatDir = 'VST/ATLAS/DR3'
-    elif CatName == 'VSTkids':
-        CatDir = 'VST/KiDS/DR3'
-    elif CatName =='ztfSrcLCDR1':
-        CatDir='./ZTF/SrcLCDR1'
-    elif CatName=='ztfDR1var':
-        CatDir = './ZTF/ztfDR1var'
-    elif CatName not in ['AKARI', 'APASS', 'Cosmos', 'FIRST', 'NVSS', 'PS1', 'PTFpc', 'PGC', 'ROSATfsc', 'SkyMapper', 'UCAC4',
-                         'WISE', 'XMM','NOAO']:
-        # Phase 0 unblock: names absent from the legacy whitelist (e.g. GLADEplus)
-        # used to raise here, which is why marshal had to vendor its own reader.
-        # Pass unknown names through as their own directory so any HDF5/HTM catalog
-        # resolves; a real catalog registry replaces this in Phase 1 (DESIGN.md §5).
-        warnings.warn(
-            "catsHTM: catalog name {0!r} is not in the built-in whitelist; "
-            "treating it as its own directory name.".format(CatName),
-            stacklevel=2,
-        )
-        CatDir = CatName
-    else:
-        CatDir = CatName
-    return CatDir
+    """Return a catalog's on-disk directory.
+
+    Phase 1: this now delegates to the catalog registry (``catsHTM.registry``),
+    which carries the former hardcoded aliases (TMASS -> 2MASS, ...) as data and
+    lets callers register new catalogs without editing this function (DESIGN.md
+    §5). Kept as a public shim for code that imports it directly. Unknown names
+    resolve to a directory equal to the name, with a one-time warning."""
+    return registry.catalog_dir(CatName)
+
+def _build_colcell(Ncol, cfg_columns, mat):
+    """Build the (ColCell, ColUnits) name arrays returned by cone_search.
+
+    Priority: a configured ``{name: index}`` column map (Phase 1, no MATLAB), then
+    a loaded ``.mat`` (historical), then synthesized generic names. ``Ncol`` is the
+    number of columns to produce (the data width when the cone held sources)."""
+    Ncol = int(Ncol)
+    ColCell = np.empty((Ncol), dtype=object)
+    ColUnits = np.empty((Ncol), dtype=object)
+
+    if cfg_columns is not None:
+        rev = {int(idx): name for name, idx in cfg_columns.items()}
+        for i in range(Ncol):
+            ColCell[i] = rev.get(i, 'col{0}'.format(i))
+            ColUnits[i] = ' '
+        return ColCell, ColUnits
+
+    if mat is not None:
+        if np.shape(mat['ColCell'])[1] > np.shape(mat['ColCell'])[0]:
+            for i in range(min(Ncol, np.shape(mat['ColCell'])[1])):
+                ColCell[i] = str(mat['ColCell'][0, i][0])
+        else:  # rare cases: Cosmos and TMASSxsc
+            for i in range(min(Ncol, np.shape(mat['ColCell'])[0])):
+                ColCell[i] = str(mat['ColCell'][i][0][0])
+        for i in range(min(Ncol, np.shape(mat['ColUnits'])[1])):
+            ColUnits[i] = str(mat['ColUnits'][0, i][0]) if len(mat['ColUnits'][0, i]) > 0 else ' '
+        return ColCell, ColUnits
+
+    for i in range(Ncol):
+        ColCell[i] = 'col{0}'.format(i)
+        ColUnits[i] = ' '
+    return ColCell, ColUnits
+
 
 def cone_search(CatName,RA,Dec,Radius,catalogs_dir='./data',RadiusUnits='arcsec',IndexFileTemplate=params.IndexFileTemplate,CatFileTemplate=params.CatFileTemplate
-                ,htmTemplate=params.htmTemplate,NcatinFile=params.NcatinFile,IndexVarname=None,ColRa = 0,ColDec=1,OnlyCone=True,
+                ,htmTemplate=params.htmTemplate,NcatinFile=None,IndexVarname=None,ColRa = 0,ColDec=1,OnlyCone=True,
                 ColCelFile = params.ColCelFile,OutType= 'np_array',verbose=False):
     """Description: Perform a cone search around RA/Dec on a local catalog in HDF5 format sorted into HTM.
     Input  : - Catalog name (e.g., 'GAIADR1'). 
@@ -118,6 +104,11 @@ def cone_search(CatName,RA,Dec,Radius,catalogs_dir='./data',RadiusUnits='arcsec'
     root_to_data=catalogs_dir+'/'
     CatDir=get_CatDir(CatName)
 
+    # Phase 1: per-catalog trixel grouping and column map come from the registry.
+    if NcatinFile is None:
+        NcatinFile = registry.ncat_in_file(CatName)
+    cfg_columns = registry.columns(CatName)
+
     Rad = 180. / math.pi
 
     #if RadiusUnits=='arcsec':
@@ -125,26 +116,25 @@ def cone_search(CatName,RA,Dec,Radius,catalogs_dir='./data',RadiusUnits='arcsec'
 
     ColCelFile=ColCelFile % CatName
     IndexFilename=IndexFileTemplate % CatName
-    #print(root_to_data+CatDir+'/'+ColCelFile)
-    if os.path.isfile(root_to_data+CatDir+'/'+ColCelFile)==True:
+
+    # Where do output column names come from? (1) the descriptor's column map, no
+    # MATLAB needed; (2) the <cat>_htmColCell.mat if present (historical); (3)
+    # synthesized generic names. This replaces the old hard FileNotFoundError.
+    mat = None
+    colcell_path = root_to_data + CatDir + '/' + ColCelFile
+    if cfg_columns is None and os.path.isfile(colcell_path):
         try:
-            test = sio.loadmat(root_to_data+CatDir+'/'+ColCelFile)
-            #test = mat73.loadmat(root_to_data + CatDir + '/' + ColCelFile)
-        except:
+            mat = sio.loadmat(colcell_path)
+        except Exception:
             if verbose==True:
-                print('sio.loadmat did not work for opening {0}, I am trying hdf5storage.loadmat'.format(root_to_data+CatDir+'/'+ColCelFile))
-            #test = sio.loadmat(root_to_data + CatDir + '/' + ColCelFile)
-            test= hdf5storage.loadmat(root_to_data+CatDir+'/'+ColCelFile)
-        #print(test1)
-        #print(test2)
-        #pdb.set_trace()
-        if np.shape(test['ColCell'])[1]<np.shape(test['ColCell'])[0]:
-            #test=test.transpose()
-            Ncol=np.shape(test['ColCell'])[0]
-        else:
-            Ncol=np.shape(test['ColCell'])[1]
-    else:
-        raise FileNotFoundError("you need to specify a valid path for the HDF5 catalogs location")
+                print('sio.loadmat did not work for opening {0}, I am trying hdf5storage.loadmat'.format(colcell_path))
+            mat= hdf5storage.loadmat(colcell_path)
+    elif cfg_columns is None:
+        warnings.warn(
+            "catsHTM: no column map for {0!r} (descriptor has no columns and {1} is "
+            "absent); returning generic column names.".format(CatName, ColCelFile),
+            stacklevel=2,
+        )
     ### computes the list of index of the trixels which intercept the cone
     ID=search_htm_ind(IndexFilename,RA,Dec,Radius,catalogs_dir,VarName=IndexVarname,CatDir=CatDir,verbose=verbose) #list of IDs of winners leaf
     ### computes the catalog with the sources located in those trixels
@@ -170,38 +160,18 @@ def cone_search(CatName,RA,Dec,Radius,catalogs_dir='./data',RadiusUnits='arcsec'
         D=celestial.sphere_distance_fast(RA,Dec,cat[:,ColRa],cat[:,ColDec])#[0]
         cat_onlycone=cat[D<Radius,:]
 
-    ### a colomne with the cell names:
-    if cat_onlycone.ndim>1:
-        ColCell=np.empty((np.shape(cat_onlycone)[1]),dtype=object)
-        ColUnits=np.empty((np.shape(cat_onlycone)[1]),dtype=object)
+    # Number of columns for the name arrays: the data width when the cone held
+    # sources, else the widest known column index, else nothing.
+    if getattr(cat_onlycone, 'ndim', 0) > 1:
+        Ncol = np.shape(cat_onlycone)[1]
+    elif mat is not None:
+        Ncol = max(np.shape(mat['ColCell']))
+    elif cfg_columns is not None:
+        Ncol = max(cfg_columns.values()) + 1
     else:
-        ColCell=np.empty((Ncol),dtype=object)
-        ColUnits=np.empty((Ncol),dtype=object)
+        Ncol = 0
 
-    #print(np.shape(test['ColCell']))
-    #print(np.shape(ColCell))
-    #print(np.shape(cat_onlycone))
-
-    if np.shape(test['ColCell'])[1]>np.shape(test['ColCell'])[0]:
-        for i,j in enumerate(test['ColCell'][0,:]):
-            #print(test['ColCell'][0,i][0])
-            ColCell[i]=str(test['ColCell'][0,i][0])
-        for i,j in enumerate(test['ColUnits'][0,:]):
-            if len(test['ColUnits'][0,i])>0:
-                ColUnits[i]=str(test['ColUnits'][0,i][0])
-            else:
-                ColUnits[i]=' '
-
-    else: #rare cases: Cosmos and TMASSxsc
-        for i,j in enumerate(test['ColCell'][:,0]):
-            #print(str(test['ColCell'][i][0][0]))
-            ColCell[i]=str(test['ColCell'][i][0][0])
-        for i,j in enumerate(test['ColUnits'][0,:]):
-            if len(test['ColUnits'][0,i])>0:
-                ColUnits[i]=str(test['ColUnits'][0,i][0])
-            else:
-                ColUnits[i]=' '
-
+    ColCell, ColUnits = _build_colcell(Ncol, cfg_columns, mat)
     return cat_onlycone,ColCell, ColUnits
 
 def search_sortedlat(Cat,Long,Lat,Radius):
@@ -467,7 +437,7 @@ def load_colcell(CatDir,CatName):
                 ColUnits[i] = ' '
     return ColCell, ColUnits
 
-def load_trix_by_ind(CatName,index,SearchParValue=None,num=100,catalogs_dir='./data',Ncol=None,Verbose=True):#load_cat in Eran's library
+def load_trix_by_ind(CatName,index,SearchParValue=None,num=None,catalogs_dir='./data',Ncol=None,Verbose=True):#load_cat in Eran's library
     """Description: given a catalog basename and the index of a trixel, load the content of the corresponding trixel dataset to a numpy array
                 Input  :- CatName
                         - trixel index, or a a dataset name
@@ -478,6 +448,8 @@ def load_trix_by_ind(CatName,index,SearchParValue=None,num=100,catalogs_dir='./d
                 example:
                 By : Maayane Soumagnac (original Matlab function by Eran Ofek)            August 2018"""
 
+    if num is None:  # Phase 1: per-catalog trixel grouping from the registry
+        num = registry.ncat_in_file(CatName)
     if isinstance(index,str)==False:
         names=get_file_dataset_from_trixel_id(CatName,index,NfilesinHDF=num,Verbose=Verbose)
         Filename=names[0]
