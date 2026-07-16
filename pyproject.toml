@@ -1,0 +1,90 @@
+[project]
+name = "catsHTM-py"
+version = "0.3.0"
+description = "Fast access and cross-matching of large astronomical catalogs (HDF5/HTM format). Python line of the Matlab-origin catsHTM."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "Apache-2.0" }
+authors = [
+    { name = "Maayane T. Soumagnac" },
+    { name = "Eran O. Ofek" },
+]
+maintainers = [
+    { name = "sarhatabaot" },
+]
+keywords = ["astronomy", "catalogs", "cone-search", "cross-matching", "HTM", "HDF5"]
+classifiers = [
+    "Intended Audience :: Science/Research",
+    "Topic :: Scientific/Engineering :: Astronomy",
+    "License :: OSI Approved :: Apache Software License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Operating System :: Unix",
+    "Operating System :: MacOS",
+]
+dependencies = [
+    "numpy",
+    "scipy",
+    "h5py",
+    "tqdm",
+    "hdf5storage",
+]
+
+[project.urls]
+Homepage = "https://github.com/sarhatabaot/catsHTM"
+Source = "https://github.com/sarhatabaot/catsHTM"
+"Bug Reports" = "https://github.com/sarhatabaot/catsHTM/issues"
+"Upstream (Matlab/Python original)" = "https://github.com/maayane/catsHTM"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["catsHTM"]
+
+[tool.hatch.build.targets.sdist]
+include = ["catsHTM", "README.md", "LICENSE.txt", "DESIGN.md"]
+
+[dependency-groups]
+dev = [
+    "pytest>=8",
+    "pytest-cov",
+    "ruff",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "e2e: opt-in end-to-end test that downloads real catalog data (network required; set CATSHTM_E2E=1)",
+]
+
+[tool.ruff]
+target-version = "py310"
+line-length = 100
+
+[tool.ruff.lint]
+# Conservative to start: the 1,393-line script.py is modularized in Phase 1.
+# Enable the low-risk, high-signal rule sets now; broaden as we split modules.
+select = ["E", "F", "W", "I", "UP", "B"]
+ignore = [
+    "E501",  # line length handled by formatter; legacy code runs long
+    "E741",  # ambiguous names (l, I) pervade the legacy math code
+]
+
+[tool.ruff.format]
+# Phase 0: leave the legacy monolith untouched; Phase 1 modularization reformats it.
+exclude = [
+    "catsHTM/script.py",
+    "catsHTM/celestial.py",
+    "catsHTM/class_HDF5.py",
+    "catsHTM/simplify.py",
+    "catsHTM/params.py",
+]
+
+[tool.ruff.lint.per-file-ignores]
+# Legacy monolith predates lint; don't block Phase 0 on its style. Phase 1 refactor cleans it.
+"catsHTM/script.py" = ["E", "F", "W", "B", "UP", "I"]
+"catsHTM/celestial.py" = ["E", "F", "W", "B", "UP", "I"]
+"catsHTM/class_HDF5.py" = ["E", "F", "W", "B", "UP", "I"]
+"catsHTM/simplify.py" = ["E", "F", "W", "B", "UP", "I"]
