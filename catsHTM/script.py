@@ -18,7 +18,9 @@ from . import class_HDF5
 import time
 # import pdb  # debug leftover, neutralized in Phase 0
 #import mat73
-import hdf5storage
+# hdf5storage is imported lazily where used (the .mat v7.3 fallback in cone_search)
+# so its import-time numpy chararray DeprecationWarning does not fire on every
+# `import catsHTM`.
 #import time
 
 d=dict() #this dictionnary containes the names of the index files loaded in search_htm_ind, and allowes us to avoid loading twice the same index file, which can be time consuming e.g. in a loop
@@ -128,6 +130,7 @@ def cone_search(CatName,RA,Dec,Radius,catalogs_dir='./data',RadiusUnits='arcsec'
         except Exception:
             if verbose==True:
                 print('sio.loadmat did not work for opening {0}, I am trying hdf5storage.loadmat'.format(colcell_path))
+            import hdf5storage  # lazy: only needed for the rare v7.3 .mat fallback
             mat= hdf5storage.loadmat(colcell_path)
     elif cfg_columns is None:
         warnings.warn(
