@@ -1,0 +1,74 @@
+/* CUBE: Global — design tokens (CSS custom properties) + a light reset. */
+:root {
+  color-scheme: light dark;
+
+  /* Colour (light) */
+  --color-bg: #fdfdfc;
+  --color-surface: #f3f3f1;
+  --color-text: #1b1b1a;
+  --color-muted: #59594f;
+  --color-primary: #0b5fa5;
+  --color-primary-contrast: #ffffff;
+  --color-border: #dad9d3;
+  --color-code-bg: #efefec;
+
+  /* Space scale */
+  --space-3xs: 0.25rem;
+  --space-2xs: 0.5rem;
+  --space-xs: 0.75rem;
+  --space-s: 1rem;
+  --space-m: 1.5rem;
+  --space-l: 2rem;
+  --space-xl: 3rem;
+  --space-2xl: 4.5rem;
+
+  /* Type scale (fluid) */
+  --size-step--1: clamp(0.83rem, 0.8rem + 0.16vw, 0.9rem);
+  --size-step-0: clamp(1rem, 0.95rem + 0.22vw, 1.125rem);
+  --size-step-1: clamp(1.2rem, 1.1rem + 0.5vw, 1.5rem);
+  --size-step-2: clamp(1.44rem, 1.3rem + 0.9vw, 2rem);
+  --size-step-3: clamp(1.73rem, 1.5rem + 1.4vw, 2.6rem);
+
+  /* Misc */
+  --measure: 68ch;
+  --wrapper-max: 64rem;
+  --radius: 6px;
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, monospace;
+}
+
+/* Colour (dark) — also honoured by the user's theme toggle if one is added later */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-bg: #16171a;
+    --color-surface: #1f2126;
+    --color-text: #e8e8e5;
+    --color-muted: #a6a79f;
+    --color-primary: #5fb0f2;
+    --color-primary-contrast: #06131f;
+    --color-border: #33353b;
+    --color-code-bg: #23262b;
+  }
+}
+
+/* Light reset */
+*, *::before, *::after { box-sizing: border-box; }
+* { margin: 0; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  min-height: 100vh;
+  font-family: var(--font-sans);
+  font-size: var(--size-step-0);
+  line-height: 1.6;
+  color: var(--color-text);
+  background: var(--color-bg);
+  -webkit-font-smoothing: antialiased;
+}
+img, picture, svg { max-width: 100%; display: block; }
+a { color: var(--color-primary); }
+h1, h2, h3, h4 { line-height: 1.15; text-wrap: balance; }
+h1 { font-size: var(--size-step-3); }
+h2 { font-size: var(--size-step-2); }
+h3 { font-size: var(--size-step-1); }
+:target { scroll-margin-block-start: var(--space-l); }
+:focus-visible { outline: 3px solid var(--color-primary); outline-offset: 2px; }

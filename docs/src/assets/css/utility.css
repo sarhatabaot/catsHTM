@@ -1,0 +1,22 @@
+/* CUBE: Utility — single-purpose helpers derived from tokens. */
+
+.flow[data-flow="l"] { --flow-space: var(--space-l); }
+
+[data-size="lede"] {
+  font-size: var(--size-step-1);
+  color: var(--color-muted);
+}
+
+.measure { max-width: var(--measure); }
+
+.text-muted { color: var(--color-muted); }
+
+.visually-hidden {
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  height: 1px;
+  width: 1px;
+  overflow: hidden;
+  position: absolute;
+  white-space: nowrap;
+}

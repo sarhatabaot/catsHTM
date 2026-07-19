@@ -1,0 +1,16 @@
+/* catsHTM-py docs — CUBE CSS.
+ *
+ * Cascade layers make the CUBE order explicit and independent of source order:
+ *   tokens       -> Global: design tokens + light reset
+ *   composition  -> layout primitives (no cosmetics)
+ *   utility      -> single-purpose, token-driven helpers
+ *   block        -> components
+ *   exception    -> contextual overrides (data-attributes)
+ */
+@layer tokens, composition, utility, block, exception;
+
+@import "tokens.css" layer(tokens);
+@import "composition.css" layer(composition);
+@import "utility.css" layer(utility);
+@import "blocks.css" layer(block);
+@import "exceptions.css" layer(exception);

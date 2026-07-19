@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% if title and title != site.title %}{{ title }} · {% endif %}{{ site.title }}</title>
+  <meta name="description" content="{{ description | default: site.description }}">
+  <link rel="stylesheet" href="/assets/css/main.css">
+  <link rel="stylesheet" href="/pagefind/pagefind-ui.css">
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to content</a>
+  <header class="site-header">
+    <div class="wrapper stack">
+      <div class="repel">
+        <a class="site-header__brand" href="/">{{ site.title }}</a>
+        <nav class="site-nav" aria-label="Primary">
+          <ul class="cluster" role="list">
+            {% for item in site.nav %}
+            <li><a href="{{ item.url }}"{% if page.url == item.url %} aria-current="page"{% endif %}>{{ item.text }}</a></li>
+            {% endfor %}
+          </ul>
+        </nav>
+      </div>
+      <div id="search" class="site-search"></div>
+    </div>
+  </header>
+
+  <main id="content" class="wrapper flow" tabindex="-1" data-pagefind-body>
+    {% if title %}<h1>{{ title }}</h1>{% endif %}
+    {% if lede %}<p class="lede" data-size="lede">{{ lede }}</p>{% endif %}
+    {{ content }}
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrapper flow">
+      <p>
+        <strong>catsHTM-py</strong> — a modernized fork of
+        <a href="{{ site.upstream }}">maayane/catsHTM</a>. Algorithm and HDF5/HTM
+        format by Eran O. Ofek; Python original by Maayane T. Soumagnac.
+      </p>
+      <p><a href="{{ site.repo }}">Source on GitHub</a></p>
+    </div>
+  </footer>
+
+  <script src="/pagefind/pagefind-ui.js"></script>
+  <script>
+    window.addEventListener("DOMContentLoaded", () => {
+      new PagefindUI({ element: "#search", showSubResults: true, showImages: false });
+    });
+  </script>
+</body>
+</html>
