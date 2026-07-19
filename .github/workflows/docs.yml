@@ -1,0 +1,55 @@
+name: Docs
+
+# Build the Eleventy docs site and deploy it to GitHub Pages.
+# Requires: repo Settings -> Pages -> "Build and deployment" Source = GitHub Actions.
+on:
+  push:
+    branches: [modern, master]
+    paths:
+      - "docs/**"
+      - ".github/workflows/docs.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# One Pages deployment at a time; let a newer run supersede an in-flight one.
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: docs
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: docs/package-lock.json
+      - run: npm ci
+      - name: Build site
+        run: npm run build   # eleventy + pagefind search index
+        # Project Pages serve under /<repo>/ — change if you move to a user page
+        # or a custom domain (then set PATH_PREFIX to /).
+        env:
+          PATH_PREFIX: /catsHTM/
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs/_site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
