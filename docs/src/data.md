@@ -53,6 +53,6 @@ download the catalogs you need into `catalogs_dir` and call `cone_search` /
 [README]({{ site.repo }}#how-to-obtain-the-formatted-catalogs) for mirror
 sources.
 
-> Cross-matching (`xmatch_2cats`) streams many trixels and currently expects the
-> data to be present locally — use Option B for it. On-demand fetch is wired into
-> `cone_search` today.
+> `xmatch_2cats` also takes `fetch=True` — it downloads both catalogs' index,
+> column map and the trixels it touches on demand. A large cross-match can pull
+> many trixels, so pre-downloading (Option B) is often the better choice there.
