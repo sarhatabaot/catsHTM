@@ -378,7 +378,7 @@ def load_colcell(CatDir,CatName):
                 ColUnits[i] = ' '
     return ColCell, ColUnits
 
-def load_trix_by_ind(CatName,index,SearchParValue=None,num=None,catalogs_dir='./data',Ncol=None,Verbose=True):#load_cat in Eran's library
+def load_trix_by_ind(CatName,index,SearchParValue=None,num=None,catalogs_dir='./data',Ncol=None,Verbose=True,store=None):#load_cat in Eran's library
     """Description: given a catalog basename and the index of a trixel, load the content of the corresponding trixel dataset to a numpy array
                 Input  :- CatName
                         - trixel index, or a a dataset name
@@ -396,6 +396,9 @@ def load_trix_by_ind(CatName,index,SearchParValue=None,num=None,catalogs_dir='./
         Filename=names[0]
         Data_set_name=names[1]
     CatDir=get_CatDir(CatName)
+
+    if store is not None and not isinstance(index, str):  # fetch the trixel file on demand
+        store.ensure(Filename)
 
     if SearchParValue is None:
         trixel_data=class_HDF5.HDF5(catalogs_dir + '/'+ CatDir + '/' + Filename).load(Data_set_name, numpy_array=True).T

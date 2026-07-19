@@ -9,7 +9,7 @@ import time
 import numpy as np
 import tqdm
 
-from . import celestial
+from . import celestial, registry, store
 from .reader import (
     Number_of_trixels, cone_search, get_CatDir, get_index_filename,
     htm_search_cone, load_HTM_ind, load_colcell, load_trix_by_ind, mfind_bin,
@@ -249,7 +249,8 @@ def Example_QueryAllFun(Cat1,Ind,Cat2,IndCatMinDist,i,additionnal_args=None):
 
 def xmatch_2cats(Catname1,Catname2,Search_radius=2,QueryAllFun=None,QueryAllFunPar=None,
                  catalogs_dir='./data',Verbose=False,save_results=False,save_in_one_file=True,
-                 save_in_separate_files=True,output='./cross-matching_results',time_it=True,Debug=False):
+                 save_in_separate_files=True,output='./cross-matching_results',time_it=True,Debug=False,
+                 fetch=False,mirror_root=None,verify_tls=False):
         """Description: cross match two HDF5/HTM catalogs: for each source in the first catalog, the index of the nearest source in the second catalog
         (nearest within some specified distance) is saved.
                 Input  :- Catalog 1 basename
@@ -281,13 +282,24 @@ def xmatch_2cats(Catname1,Catname2,Search_radius=2,QueryAllFun=None,QueryAllFunP
         CatDir2=get_CatDir(Catname2) #le catalog 1 sous forme de numpy array
         ##if Verbose==True:
 
+        # Phase 2: optional on-demand fetch of both catalogs' index, .mat and trixel
+        # files from the mirror into catalogs_dir. Off by default (local files only).
+        store1 = store2 = None
+        if fetch:
+            _mirror = store.DEFAULT_MIRROR_ROOT if mirror_root is None else mirror_root
+            store1 = store.TrixelStore.from_catalog(registry.get(Catname1), catalogs_dir, _mirror, verify_tls=verify_tls)
+            store2 = store.TrixelStore.from_catalog(registry.get(Catname2), catalogs_dir, _mirror, verify_tls=verify_tls)
 
         IndexFileName1 = get_index_filename(Catname1)[0]  # name of the index file associated with Catname
         IndexVarName1 = get_index_filename(Catname1)[1]  # name of the data set containing the index filename content
+        if store1 is not None:
+            store1.ensure(IndexFileName1)
         HTM1 = load_HTM_ind(IndexFileName1, IndexVarName1, catalogs_dir=catalogs_dir, CatDir=CatDir1)[0]#content of the catalog index file into a dictionnary
 
         IndexFileName2 = get_index_filename(Catname2)[0]  # name of the index file associated with Catname
         IndexVarName2 = get_index_filename(Catname2)[1]  # name of the data set containing the index filename content
+        if store2 is not None:
+            store2.ensure(IndexFileName2)
         HTM2 = load_HTM_ind(IndexFileName2, IndexVarName2, catalogs_dir=catalogs_dir,
                                                         CatDir=CatDir2)[0]
 
@@ -343,10 +355,14 @@ def xmatch_2cats(Catname1,Catname2,Search_radius=2,QueryAllFun=None,QueryAllFunP
         print('The number of trixels in the highest level, for {0} is {1}'.format(Catname2, Nh2)) #ok
         #pdb.set_trace()
 
+        if store2 is not None:
+            store2.ensure(Catname2 + '_htmColCell.mat', required=False)  # xmatch builds headers from the .mat
         ColCell2=load_colcell(catalogs_dir+'/'+CatDir2,Catname2)[0]
         ColUnits2=load_colcell(catalogs_dir+'/'+CatDir2,Catname2)[1]
         Ncol2=np.shape(ColCell2)[0]
 
+        if store1 is not None:
+            store1.ensure(Catname1 + '_htmColCell.mat', required=False)
         ColCell1=load_colcell(catalogs_dir+'/'+CatDir1,Catname1)[0]
         ColUnits1=load_colcell(catalogs_dir+'/'+CatDir1,Catname1)[1]
         Ncol1=np.shape(ColCell1)[0]
@@ -407,7 +423,7 @@ def xmatch_2cats(Catname1,Catname2,Search_radius=2,QueryAllFun=None,QueryAllFunP
                 #print('I am looking for Catalog_2 ({0}) trixels overlapping with the trixel #{2} of Catalog_1 ({1})'.format(Catname2,Catname1,index_cat1))
                 #print('the file with index {0} has {1} sources'.format(index_cat1,HTM1[index_cat1]['Nsrc']))
                 #start = time.time()
-                Cat1=load_trix_by_ind(Catname1,index_cat1,num=100,catalogs_dir=catalogs_dir,Verbose=Verbose)[0]#load the content of that trixel (in the form of a numpy array)
+                Cat1=load_trix_by_ind(Catname1,index_cat1,num=100,catalogs_dir=catalogs_dir,Verbose=Verbose,store=store1)[0]#load the content of that trixel (in the form of a numpy array)
                 #ongoing1=time.time()
                 #print(Cat1)#ok
                 #Cat 1 is a numpy array with the content of a trixel that contains sources, at the highest level of Catalog1
@@ -443,7 +459,7 @@ def xmatch_2cats(Catname1,Catname2,Search_radius=2,QueryAllFun=None,QueryAllFunP
 
                 for s in range(Nid2):#for all trixels of catalog 2 overlapping with the given trixel of catalog1
                     if s==0:
-                        [Cat2,Ind2]=load_trix_by_ind(Catname2,ID2w[s],[MinDec,MaxDec],catalogs_dir=catalogs_dir,Ncol=Ncol2,Verbose=Verbose)
+                        [Cat2,Ind2]=load_trix_by_ind(Catname2,ID2w[s],[MinDec,MaxDec],catalogs_dir=catalogs_dir,Ncol=Ncol2,Verbose=Verbose,store=store2)
                         N2=np.shape(Cat2)[0]
                         #Cat2ID=np.array(list(zip(ID2w[i]*np.ones(N2),Ind2+np.array(range(N2)))))#MAYBE Ind2-1?
                         #print('len(Cat2) after i=0 is',len(Cat2))
@@ -452,7 +468,7 @@ def xmatch_2cats(Catname1,Catname2,Search_radius=2,QueryAllFun=None,QueryAllFunP
                         if Verbose==True:
                             print('**********')
                             print("(catalog_2) {0}'s trixel (overlapping with (catalog_1) {1}'s trixel) of index {2}:".format(Catname2,Catname1,index_cat1))
-                        [Cat2tmp,Ind2]=load_trix_by_ind(Catname2,ID2w[s],[MinDec,MaxDec],catalogs_dir=catalogs_dir,Ncol=Ncol2,Verbose=Verbose)
+                        [Cat2tmp,Ind2]=load_trix_by_ind(Catname2,ID2w[s],[MinDec,MaxDec],catalogs_dir=catalogs_dir,Ncol=Ncol2,Verbose=Verbose,store=store2)
                         #print('i={0},shape(Cat2) and shape(Cat2tmp) are {1} and {2}'.format(i,np.shape(Cat2),np.shape(Cat2tmp)))
                         #pdb.set_trace()
                         #ongoing3 = time.time()
