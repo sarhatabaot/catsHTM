@@ -15,6 +15,7 @@ as ``catsHTM.script.<name>``, so both ``import catsHTM`` and
 from . import reader as _reader
 from . import xmatch as _xmatch
 from . import ztf as _ztf
+from .download import download_catalog  # noqa: F401
 from .reader import *  # noqa: F401,F403
 from .xmatch import *  # noqa: F401,F403
 from .ztf import *  # noqa: F401,F403
@@ -38,5 +39,5 @@ __all__ = (
     list(_reader.__all__)
     + list(_xmatch.__all__)
     + list(_ztf.__all__)
-    + ["simplify_list", "simplify2", "simplify3"]
+    + ["simplify_list", "simplify2", "simplify3", "download_catalog"]
 )
