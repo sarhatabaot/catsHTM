@@ -242,6 +242,26 @@ Both former open questions are now settled (see §3):
 
 No blocking open questions remain for Phase 0.
 
+## 8a. Backlog / follow-ups
+
+Deferred items surfaced during the rework (non-blocking):
+
+- **Bulk / whole-catalog download.** Lazy `fetch=True` pulls only the trixels a
+  query touches; some users want the opposite — prefetch an *entire* catalog (or a
+  specific registry catalog) into `catalogs_dir` for offline use, a shared
+  volume/cluster, or repeated wide-area queries. Add a `download_catalog(name,
+  catalogs_dir, mirror_root=…, verify_tls=…)` that resolves the descriptor from the
+  registry and uses `TrixelStore` to fetch the index, `.mat`, and every trixel file
+  (ids `0 … N` stepped by `ncat_in_file`, `N` from `Number_of_trixels`). Wants
+  progress reporting; resumability is largely free (the store skips cached files).
+- **`.mat`-optional for xmatch.** `cone_search` builds column names from the
+  registry when configured; `xmatch_2cats` still requires the `.mat` (headers come
+  from `load_colcell`). Make xmatch use registry columns when available, like the
+  reader.
+- **Lint/format the moved legacy modules.** `reader.py` / `xmatch.py` / `ztf.py` /
+  `simplify.py` are in the ruff ignore + format-exclude list (code moved verbatim
+  from the monolith); clean them up module by module.
+
 ## 9. Authoritative files & references
 
 **Upstream (this repo — to be reworked):**
