@@ -56,3 +56,18 @@ sources.
 > `xmatch_2cats` also takes `fetch=True` — it downloads both catalogs' index,
 > column map and the trixels it touches on demand. A large cross-match can pull
 > many trixels, so pre-downloading (Option B) is often the better choice there.
+
+To download a **whole catalog** at once (rather than fetching trixels as you go),
+use `download_catalog`:
+
+```python
+import catsHTM
+
+# fetch the index, column map, and every trixel file into ./data/GLADEplus/
+n = catsHTM.download_catalog("GLADEplus", catalogs_dir="./data")
+```
+
+It resolves the catalog from the registry and pulls the index, `.mat`, and all
+trixel files. It's **resumable** — already-downloaded files are skipped, so
+re-running continues an interrupted download. Beware: full catalogs are large
+(up to ~1 TB each). `mirror_root` and `verify_tls` work as for `cone_search`.

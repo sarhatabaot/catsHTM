@@ -27,6 +27,14 @@ Match an in-memory array of positions against a catalog.
 Lower-level HTM tree descent used by `cone_search` — return the leaf trixels that
 intersect a cone.
 
+## Downloading data
+
+### `download_catalog(name, catalogs_dir="./data", *, mirror_root=None, verify_tls=False, attempts=6, progress=True)`
+
+Download a whole catalog (index, column map, and every trixel file) into
+`catalogs_dir`. Resumable — cached files are skipped. Returns the number of files
+present. See [Catalog data](/data/).
+
 ## Catalogs (registry)
 
 The registry (`catsHTM.registry`) is where catalog layout and columns are

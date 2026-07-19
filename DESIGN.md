@@ -246,14 +246,10 @@ No blocking open questions remain for Phase 0.
 
 Deferred items surfaced during the rework (non-blocking):
 
-- **Bulk / whole-catalog download.** Lazy `fetch=True` pulls only the trixels a
-  query touches; some users want the opposite — prefetch an *entire* catalog (or a
-  specific registry catalog) into `catalogs_dir` for offline use, a shared
-  volume/cluster, or repeated wide-area queries. Add a `download_catalog(name,
-  catalogs_dir, mirror_root=…, verify_tls=…)` that resolves the descriptor from the
-  registry and uses `TrixelStore` to fetch the index, `.mat`, and every trixel file
-  (ids `0 … N` stepped by `ncat_in_file`, `N` from `Number_of_trixels`). Wants
-  progress reporting; resumability is largely free (the store skips cached files).
+- ~~**Bulk / whole-catalog download.**~~ **Done** — `download_catalog(name,
+  catalogs_dir, …)` (`catsHTM/download.py`) prefetches an entire registry catalog
+  (index + `.mat` + every trixel file) into `catalogs_dir`, with tqdm progress and
+  resume (the store skips cached files). Complements per-query lazy fetch.
 - **`.mat`-optional for xmatch.** `cone_search` builds column names from the
   registry when configured; `xmatch_2cats` still requires the `.mat` (headers come
   from `load_colcell`). Make xmatch use registry columns when available, like the
