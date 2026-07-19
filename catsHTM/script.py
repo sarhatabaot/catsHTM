@@ -12,6 +12,7 @@ from . import celestial
 import scipy.io as sio
 from . import params
 from . import registry
+from . import store
 import os.path
 import h5py
 from . import class_HDF5
@@ -79,7 +80,7 @@ def _build_colcell(Ncol, cfg_columns, mat):
 
 def cone_search(CatName,RA,Dec,Radius,catalogs_dir='./data',RadiusUnits='arcsec',IndexFileTemplate=params.IndexFileTemplate,CatFileTemplate=params.CatFileTemplate
                 ,htmTemplate=params.htmTemplate,NcatinFile=None,IndexVarname=None,ColRa = 0,ColDec=1,OnlyCone=True,
-                ColCelFile = params.ColCelFile,OutType= 'np_array',verbose=False):
+                ColCelFile = params.ColCelFile,OutType= 'np_array',fetch=False,mirror_root=None,verify_tls=False,verbose=False):
     """Description: Perform a cone search around RA/Dec on a local catalog in HDF5 format sorted into HTM.
     Input  : - Catalog name (e.g., 'GAIADR1'). 
             - J2000.0 R.A. [radians, [H M S], or sexagesimal string].
@@ -95,6 +96,9 @@ def cone_search(CatName,RA,Dec,Radius,catalogs_dir='./data',RadiusUnits='arcsec'
                         ColDec      - Default is2.
                         OnlyCone    - Return only sources within cone. If false will return also some objects outside cone. Default is true.
                         ColCellFile - Default is '%s_htmColCell.mat'.
+                        fetch       - If True, download the index and covering trixel files from the catalog mirror into catalogs_dir on demand. Default is False (use local files only).
+                        mirror_root - Base URL of the mirror to fetch from. Default is the wao-data mirror.
+                        verify_tls  - Verify TLS certificates when fetching. Default is False (the default mirror serves an incomplete certificate chain).
     By : Maayane Soumagnac (original Matlab function by Eran Ofek)            Feb 2018
     Output  : a numpy array where each line is the catalog line for the sources inside the cone """
     #start_time=time.time()
@@ -111,6 +115,16 @@ def cone_search(CatName,RA,Dec,Radius,catalogs_dir='./data',RadiusUnits='arcsec'
         NcatinFile = registry.ncat_in_file(CatName)
     cfg_columns = registry.columns(CatName)
 
+    # Phase 2: optional on-demand fetch of the index + covering trixels from the
+    # catalog mirror into catalogs_dir. Off by default (local files only).
+    _store = None
+    if fetch:
+        _store = store.TrixelStore.from_catalog(
+            registry.get(CatName), catalogs_dir,
+            store.DEFAULT_MIRROR_ROOT if mirror_root is None else mirror_root,
+            verify_tls=verify_tls,
+        )
+
     Rad = 180. / math.pi
 
     #if RadiusUnits=='arcsec':
@@ -124,21 +138,26 @@ def cone_search(CatName,RA,Dec,Radius,catalogs_dir='./data',RadiusUnits='arcsec'
     # synthesized generic names. This replaces the old hard FileNotFoundError.
     mat = None
     colcell_path = root_to_data + CatDir + '/' + ColCelFile
-    if cfg_columns is None and os.path.isfile(colcell_path):
-        try:
-            mat = sio.loadmat(colcell_path)
-        except Exception:
-            if verbose==True:
-                print('sio.loadmat did not work for opening {0}, I am trying hdf5storage.loadmat'.format(colcell_path))
-            import hdf5storage  # lazy: only needed for the rare v7.3 .mat fallback
-            mat= hdf5storage.loadmat(colcell_path)
-    elif cfg_columns is None:
-        warnings.warn(
-            "catsHTM: no column map for {0!r} (descriptor has no columns and {1} is "
-            "absent); returning generic column names.".format(CatName, ColCelFile),
-            stacklevel=2,
-        )
+    if cfg_columns is None:
+        if _store is not None:
+            _store.ensure(ColCelFile, required=False)  # best-effort; the mirror may lack it
+        if os.path.isfile(colcell_path):
+            try:
+                mat = sio.loadmat(colcell_path)
+            except Exception:
+                if verbose==True:
+                    print('sio.loadmat did not work for opening {0}, I am trying hdf5storage.loadmat'.format(colcell_path))
+                import hdf5storage  # lazy: only needed for the rare v7.3 .mat fallback
+                mat= hdf5storage.loadmat(colcell_path)
+        else:
+            warnings.warn(
+                "catsHTM: no column map for {0!r} (descriptor has no columns and {1} is "
+                "absent); returning generic column names.".format(CatName, ColCelFile),
+                stacklevel=2,
+            )
     ### computes the list of index of the trixels which intercept the cone
+    if _store is not None:
+        _store.ensure(IndexFilename)
     ID=search_htm_ind(IndexFilename,RA,Dec,Radius,catalogs_dir,VarName=IndexVarname,CatDir=CatDir,verbose=verbose) #list of IDs of winners leaf
     ### computes the catalog with the sources located in those trixels
     ID_matlab=ID+1
@@ -150,6 +169,9 @@ def cone_search(CatName,RA,Dec,Radius,catalogs_dir='./data',RadiusUnits='arcsec'
             print('INFO: the cone does not intercept the catalog')
         cat_onlycone=np.array([])
     else:
+        if _store is not None:
+            for fid in dict.fromkeys(int(f) for f in FileID):  # unique file ids, once each
+                _store.ensure(CatFileTemplate % (CatName, fid))
         FileName_0 = CatFileTemplate % (CatName, FileID[0])
         DataName_0 = htmTemplate % ID_matlab[0]
         cat = class_HDF5.HDF5(root_to_data + CatDir + '/' + FileName_0).load(DataName_0, numpy_array=True).T
