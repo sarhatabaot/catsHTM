@@ -28,7 +28,7 @@ print(catsHTM.__version__)
 
 ## Requirements
 
-- **Python ≥ 3.10**
+- **Python ≥ 3.12**
 - Dependencies (installed automatically): `numpy`, `scipy`, `h5py`, `tqdm`,
   `hdf5storage`.
 

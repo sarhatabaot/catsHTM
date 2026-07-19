@@ -11,7 +11,7 @@ The `catsHTM` package is a tool for fast accessing and cross-matching large astr
 > [`maayane/catsHTM`](https://github.com/maayane/catsHTM), maintained at
 > [`sarhatabaot/catsHTM`](https://github.com/sarhatabaot/catsHTM). The **import**
 > package is still `catsHTM`; the **distribution** is `catshtm-py`. It targets
-> Python ≥3.10, uses `uv` for tooling, ships a real test suite, and adds a
+> Python ≥3.12, uses `uv` for tooling, ships a real test suite, and adds a
 > **pluggable catalog registry** so a new catalog is data, not a code edit (and
 > the MATLAB `.mat` column map is now optional). See [`DESIGN.md`](DESIGN.md) for
 > the rework plan. Original algorithm and HDF5/HTM format by Eran O. Ofek; Python
@@ -64,7 +64,7 @@ import catsHTM
 
 ### Python version
 
-* `python >= 3.10`
+* `python >= 3.12`
 
 ### Required python packages
 

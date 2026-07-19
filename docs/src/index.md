@@ -23,7 +23,7 @@ cat, colcell, colunits = catsHTM.cone_search("FIRST", 0.0, 0.0, 500.0,
 A modernized hard fork of [maayane/catsHTM]({{ site.upstream }}). The **import**
 package is still `catsHTM`; the **distribution** is `catshtm-py`. Highlights:
 
-- Python ≥ 3.10, `uv`-based tooling, a real test suite.
+- Python ≥ 3.12, `uv`-based tooling, a real test suite.
 - A **pluggable catalog registry** — [adding a catalog](/add-a-catalog/) is data,
   not a code edit.
 - The MATLAB `.mat` column map is now **optional**.
