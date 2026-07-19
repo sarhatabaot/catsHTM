@@ -35,7 +35,7 @@ print(catsHTM.__version__)
 ## The catalog data
 
 The code and the catalog data are separate. The full HDF5/HTM catalog set is
-large (~1.6 TB for everything), so you download only the catalogs you need into a
-directory and point `catalogs_dir` at it. See [The format](/format/) and the
-project [README]({{ site.repo }}#how-to-obtain-the-formatted-catalogs) for
-sources.
+large (~1.6 TB for everything), so you never need all of it. Two ways to get what
+a query needs — pre-download a subset, or let `cone_search(fetch=True)` download
+only the covering files on demand. See [Catalog data](/data/) for both, and
+[The format](/format/) for how the files are laid out.

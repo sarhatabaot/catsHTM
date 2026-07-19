@@ -74,6 +74,15 @@ Installed automatically as dependencies: `numpy`, `scipy`, `h5py`, `tqdm`, `hdf5
 
 First, you need to specify the path to the directory where the HDF5 formatted catalogs where downloaded (default is `./data`). This will only work if you have previously downloaded the catalogs in HDF5 format (in order to download them, see section on ['How to obtain the formatted catalogs'](https://github.com/maayane/catsHTM#how-to-make-a-cone-search-with-catshtm)):
 
+**catsHTM-py — on-demand download:** you can skip the manual download entirely. Pass `fetch=True` and `cone_search` fetches just the index and covering trixel file(s) into `catalogs_dir` on demand (a few MB per query; built-in catalogs know their mirror). See [Catalog data](docs/src/data.md).
+
+```python
+>>> import catsHTM
+>>> cat, colcell, colunits = catsHTM.cone_search('GLADEplus', 4.56, 0.5, 30, catalogs_dir='./data', fetch=True)
+```
+
+For local files you've already downloaded, point `catalogs_dir` at them and omit `fetch`:
+
 ```python
 >>> import catsHTM
 >>> path='path/to/directory'
