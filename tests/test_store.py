@@ -107,3 +107,21 @@ def test_cone_search_fetch_downloads_only_what_is_needed(serve_dir, tmp_path):
         assert got == ["REMOTE_htm.hdf5", "REMOTE_htm_000000.hdf5"]
     finally:
         registry._REGISTRY.pop("REMOTE", None)
+
+
+@pytest.mark.usefixtures("suppress_whitelist_warning")
+def test_load_trix_by_ind_fetches_trixel_via_store(serve_dir, tmp_path):
+    root, base = serve_dir
+    write_catshtm(root, "TRX", {5: 7.0}, write_mat=False)  # served under <root>/TRX/
+    registry.register(Catalog(name="TRX"))
+    cache = tmp_path / "cache"
+    try:
+        s = store.TrixelStore.from_catalog(registry.get("TRX"), cache, base, verify_tls=True)
+        # trixel dataset id 1 -> file id 0 -> TRX_htm_000000.hdf5, fetched on demand
+        trix = catsHTM.load_trix_by_ind("TRX", 1, catalogs_dir=str(cache), Verbose=False, store=s)[
+            0
+        ]
+        assert (cache / "TRX" / "TRX_htm_000000.hdf5").exists()
+        assert np.atleast_2d(trix)[0, 5] == pytest.approx(7.0)
+    finally:
+        registry._REGISTRY.pop("TRX", None)
