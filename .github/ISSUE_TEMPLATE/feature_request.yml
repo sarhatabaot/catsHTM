@@ -1,0 +1,20 @@
+name: Feature request
+description: Suggest an idea or improvement for catsHTM-py
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem / use case
+      description: What are you trying to do that catsHTM-py doesn't (easily) support today?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: What would you like to see? An API sketch is welcome.
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
