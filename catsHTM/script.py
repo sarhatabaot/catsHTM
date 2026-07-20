@@ -12,14 +12,12 @@ This module re-exports the public API plus the few helpers historically reached
 as ``catsHTM.script.<name>``, so both ``import catsHTM`` and
 ``from catsHTM.script import ...`` keep working.
 """
+
 from . import reader as _reader
 from . import xmatch as _xmatch
 from . import ztf as _ztf
 from .download import download_catalog  # noqa: F401
 from .reader import *  # noqa: F401,F403
-from .xmatch import *  # noqa: F401,F403
-from .ztf import *  # noqa: F401,F403
-from .simplify import simplify2, simplify3, simplify_list  # noqa: F401
 
 # Non-public helpers historically reachable as catsHTM.script.<name> (and used by
 # the test suite): keep them importable from here.
@@ -33,7 +31,10 @@ from .reader import (  # noqa: F401
     get_index_filename,
     load_HTM_ind,
 )
+from .simplify import simplify2, simplify3, simplify_list  # noqa: F401
+from .xmatch import *  # noqa: F401,F403
 from .xmatch import Save_cross_matched_catalogs  # noqa: F401
+from .ztf import *  # noqa: F401,F403
 
 __all__ = (
     list(_reader.__all__)

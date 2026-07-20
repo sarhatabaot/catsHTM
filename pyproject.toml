@@ -65,27 +65,8 @@ target-version = "py312"
 line-length = 100
 
 [tool.ruff.lint]
-# Conservative to start: the 1,393-line script.py is modularized in Phase 1.
-# Enable the low-risk, high-signal rule sets now; broaden as we split modules.
 select = ["E", "F", "W", "I", "UP", "B"]
 ignore = [
-    "E501",  # line length handled by formatter; legacy code runs long
-    "E741",  # ambiguous names (l, I) pervade the legacy math code
+    "E501",  # line length handled by the formatter
+    "E741",  # ambiguous names (l, I) pervade the math code
 ]
-
-[tool.ruff.format]
-# Legacy code moved verbatim from the old monolith; don't reflow it (a later pass
-# cleans it up). script.py is now a thin re-export facade.
-exclude = [
-    "catsHTM/script.py",
-    "catsHTM/celestial.py",
-    "catsHTM/class_HDF5.py",
-    "catsHTM/params.py",
-]
-
-[tool.ruff.lint.per-file-ignores]
-# Legacy code (moved verbatim from the old monolith) predates lint; don't block on
-# its style. A later pass cleans it up module by module.
-"catsHTM/script.py" = ["E", "F", "W", "B", "UP", "I"]
-"catsHTM/celestial.py" = ["E", "F", "W", "B", "UP", "I"]
-"catsHTM/class_HDF5.py" = ["E", "F", "W", "B", "UP", "I"]
