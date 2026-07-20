@@ -1,23 +1,54 @@
-"""Smoke test for xmatch_2cats after the module split.
+"""xmatch_2cats tests.
 
-There was no runtime xmatch coverage before, so this guards the reader/xmatch
-module boundary: it drives xmatch over two tiny synthetic catalogs and asserts it
-runs end-to-end (setup + trixel iteration) without raising — catching import /
-wiring regressions. It does not assert on match contents: the minimal fixture's
-degenerate trixel poles don't produce a match, and building realistic multi-level
-fixtures is out of scope here.
+`test_match_cats` covers the core matcher directly (in-memory arrays, no HTM /
+no files) — a real match assertion. The `xmatch_2cats` test below is a smoke
+test: it drives the full pipeline over two tiny synthetic catalogs and asserts it
+runs end-to-end without raising (catching import / wiring regressions). It does
+not assert a match: xmatch derives trixel geometry from celestial.htm_build and
+addresses trixel files by HTM ds_id, so producing an actual cross-match needs a
+fixture that reproduces the real HTM tree/ds_id structure — beyond the minimal
+single-level synthetic index. The overlap search does run (it finds the 8 base
+trixels); the loads come back empty because the synthetic ds_id mapping doesn't
+line up. Reproducing that structure is out of scope here.
 """
 
 from __future__ import annotations
 
+import math
 import warnings
 
+import numpy as np
 import pytest
 from synthcat import write_catshtm
 
 import catsHTM
 from catsHTM import registry
 from catsHTM.registry import Catalog
+
+
+def test_match_cats_finds_and_misses():
+    """Unit-test the core matcher directly (no HTM / no files): given a
+    declination-sorted catalog and a reference source, match_cats reports the
+    nearest counterpart within the radius, and nothing when out of range."""
+    # col 0 = RA, col 1 = Dec, radians; three sources ~206 arcsec apart in dec
+    cat = np.array([[0.5, 0.000], [0.5, 0.001], [0.5, 0.002]])
+
+    # a reference source coinciding with cat[1]
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")  # PA is NaN at zero separation; unused here
+        vec, res, ind_min = catsHTM.match_cats(
+            cat, np.array([[0.5, 0.001]]), Radius=10, RadiusUnits="arcsec"
+        )
+    assert vec["Nfound"][0] == 1
+    assert math.degrees(vec["MinDist"][0]) * 3600 == pytest.approx(0.0, abs=1e-6)
+    assert ind_min[0] == 1  # points at cat[1]
+    assert len(res) == 1 and res[0]["IndRef"] == 0 and int(res[0]["IndCat"][0]) == 1
+
+    # a reference source far from every catalog source: no match
+    vec2, res2, ind2 = catsHTM.match_cats(cat, np.array([[0.5, 0.5]]), Radius=10)
+    assert vec2["Nfound"][0] == 0
+    assert res2 == []
+    assert np.isnan(ind2).all()
 
 
 @pytest.mark.usefixtures("suppress_whitelist_warning")
