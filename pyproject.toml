@@ -10,7 +10,7 @@ authors = [
     { name = "Eran O. Ofek" },
 ]
 maintainers = [
-    { name = "sarhatabaot" },
+    { name = "Omer Oreg", email = "omeroreg@gmail.com" },
 ]
 keywords = ["astronomy", "catalogs", "cone-search", "cross-matching", "HTM", "HDF5"]
 classifiers = [
