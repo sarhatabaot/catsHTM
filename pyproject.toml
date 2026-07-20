@@ -78,12 +78,8 @@ ignore = [
 # cleans it up). script.py is now a thin re-export facade.
 exclude = [
     "catsHTM/script.py",
-    "catsHTM/reader.py",
-    "catsHTM/xmatch.py",
-    "catsHTM/ztf.py",
     "catsHTM/celestial.py",
     "catsHTM/class_HDF5.py",
-    "catsHTM/simplify.py",
     "catsHTM/params.py",
 ]
 
@@ -91,9 +87,5 @@ exclude = [
 # Legacy code (moved verbatim from the old monolith) predates lint; don't block on
 # its style. A later pass cleans it up module by module.
 "catsHTM/script.py" = ["E", "F", "W", "B", "UP", "I"]
-"catsHTM/reader.py" = ["E", "F", "W", "B", "UP", "I"]
-"catsHTM/xmatch.py" = ["E", "F", "W", "B", "UP", "I"]
-"catsHTM/ztf.py" = ["E", "F", "W", "B", "UP", "I"]
 "catsHTM/celestial.py" = ["E", "F", "W", "B", "UP", "I"]
 "catsHTM/class_HDF5.py" = ["E", "F", "W", "B", "UP", "I"]
-"catsHTM/simplify.py" = ["E", "F", "W", "B", "UP", "I"]
