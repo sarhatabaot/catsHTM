@@ -31,7 +31,10 @@ jobs:
         uses: github/codeql-action/init@v3
         with:
           languages: ${{ matrix.language }}
-          queries: security-and-quality
+          # security-extended (not security-and-quality): CodeQL owns security +
+          # real-bug queries; ruff owns code style/quality. Avoids duplicate style
+          # noise on the ruff-ignored legacy modules.
+          queries: security-extended
       # Python needs no build step; CodeQL analyzes the source directly.
       - name: Analyze
         uses: github/codeql-action/analyze@v3

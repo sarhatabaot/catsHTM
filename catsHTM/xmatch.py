@@ -12,7 +12,7 @@ import tqdm
 from . import celestial, registry, store
 from .reader import (
     Number_of_trixels, cone_search, get_CatDir, get_index_filename,
-    htm_search_cone, load_HTM_ind, load_colcell, load_trix_by_ind, mfind_bin,
+    load_HTM_ind, load_colcell, load_trix_by_ind, mfind_bin,
     search_sortedlat,
 )
 from .simplify import simplify3

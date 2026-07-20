@@ -8,10 +8,8 @@ import math
 import os.path
 import warnings
 
-import h5py
 import numpy as np
 import scipy.io as sio
-import tqdm
 
 from . import celestial, class_HDF5, params, registry, store
 
@@ -395,9 +393,16 @@ def load_trix_by_ind(CatName,index,SearchParValue=None,num=None,catalogs_dir='./
         names=get_file_dataset_from_trixel_id(CatName,index,NfilesinHDF=num,Verbose=Verbose)
         Filename=names[0]
         Data_set_name=names[1]
+    else:
+        # A bare string dataset-name index is not supported (Filename/Data_set_name
+        # would be undefined below); pass an integer trixel id. Fail loudly.
+        raise ValueError(
+            "load_trix_by_ind: a string dataset-name index is not supported; "
+            "pass an integer trixel id"
+        )
     CatDir=get_CatDir(CatName)
 
-    if store is not None and not isinstance(index, str):  # fetch the trixel file on demand
+    if store is not None:  # fetch the trixel file on demand
         store.ensure(Filename)
 
     if SearchParValue is None:
