@@ -1,0 +1,16 @@
+{
+  "title": "catsHTM-py",
+  "description": "Fast cone-search and cross-matching of large astronomical catalogs, stored as HDF5 partitioned into HTM trixels.",
+  "repo": "https://github.com/sarhatabaot/catsHTM",
+  "upstream": "https://github.com/maayane/catsHTM",
+  "nav": [
+    { "text": "Home", "url": "/" },
+    { "text": "Install", "url": "/install/" },
+    { "text": "The format", "url": "/format/" },
+    { "text": "Catalog data", "url": "/data/" },
+    { "text": "Cone search", "url": "/cone-search/" },
+    { "text": "Cross-match", "url": "/crossmatch/" },
+    { "text": "Add a catalog", "url": "/add-a-catalog/" },
+    { "text": "API", "url": "/api/" }
+  ]
+}

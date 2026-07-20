@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Documentation
+    url: https://sarhatabaot.net/catsHTM/
+    about: How to install, run cone searches / cross-matches, and add a catalog.
+  - name: Upstream catsHTM (maayane/catsHTM)
+    url: https://github.com/maayane/catsHTM
+    about: For questions about the original package this fork is based on.

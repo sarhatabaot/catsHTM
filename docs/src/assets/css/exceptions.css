@@ -1,0 +1,15 @@
+/* CUBE: Exception — contextual overrides, keyed off data-attributes so the
+ * intent is visible in the markup. */
+
+[data-align="start"] { align-items: flex-start; }
+
+[data-variant="callout"] {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  padding: var(--space-s);
+}
+
+[data-variant="callout"][data-tone="note"] {
+  border-inline-start: 4px solid var(--color-primary);
+}

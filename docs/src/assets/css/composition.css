@@ -1,0 +1,38 @@
+/* CUBE: Composition — layout primitives. No colours, no cosmetics; just how
+ * elements relate in space. Tuned per-context with the --*-space custom props. */
+
+.wrapper {
+  width: min(100% - 2 * var(--space-m), var(--wrapper-max));
+  margin-inline: auto;
+}
+
+/* Flow: consistent vertical rhythm between flow siblings. */
+.flow > * + * {
+  margin-block-start: var(--flow-space, var(--space-s));
+}
+
+/* Stack: like flow, as an explicit flex column. */
+.stack {
+  display: flex;
+  flex-direction: column;
+}
+.stack > * + * {
+  margin-block-start: var(--stack-space, var(--space-s));
+}
+
+/* Cluster: wrap a row of items with even gaps. */
+.cluster {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--cluster-space, var(--space-s));
+  align-items: center;
+}
+
+/* Repel: push two groups to opposite ends, wrapping gracefully. */
+.repel {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-s);
+  justify-content: space-between;
+  align-items: center;
+}

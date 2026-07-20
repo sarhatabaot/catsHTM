@@ -1,0 +1,106 @@
+/* CUBE: Block — components. */
+
+.skip-link {
+  position: absolute;
+  inset-inline-start: var(--space-s);
+  inset-block-start: var(--space-s);
+  padding: var(--space-2xs) var(--space-s);
+  background: var(--color-primary);
+  color: var(--color-primary-contrast);
+  border-radius: var(--radius);
+  transform: translateY(-250%);
+  transition: transform 120ms ease;
+}
+.skip-link:focus { transform: none; }
+
+/* Header + primary nav */
+.site-header {
+  background: var(--color-surface);
+  border-block-end: 1px solid var(--color-border);
+  padding-block: var(--space-s);
+}
+.site-header__brand {
+  font-weight: 700;
+  font-size: var(--size-step-1);
+  text-decoration: none;
+  color: var(--color-text);
+}
+.site-nav ul { padding: 0; list-style: none; }
+.site-nav a {
+  text-decoration: none;
+  color: var(--color-muted);
+}
+.site-nav a:hover { color: var(--color-text); }
+.site-nav a[aria-current="page"] {
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+/* Pagefind search — themed from our tokens so it tracks light/dark. */
+.site-search {
+  --pagefind-ui-scale: 0.85;
+  --pagefind-ui-primary: var(--color-primary);
+  --pagefind-ui-text: var(--color-text);
+  --pagefind-ui-background: var(--color-bg);
+  --pagefind-ui-border: var(--color-border);
+  --pagefind-ui-tag: var(--color-surface);
+  --pagefind-ui-font: var(--font-sans);
+  --pagefind-ui-border-width: 1px;
+  --pagefind-ui-border-radius: var(--radius);
+}
+
+/* Main content column */
+main.wrapper { padding-block: var(--space-xl) var(--space-l); }
+main :where(h2, h3) { margin-block-start: var(--space-l); }
+
+/* Footer */
+.site-footer {
+  background: var(--color-surface);
+  border-block-start: 1px solid var(--color-border);
+  padding-block: var(--space-l);
+  margin-block-start: var(--space-2xl);
+  color: var(--color-muted);
+  font-size: var(--size-step--1);
+}
+
+/* Prose: code, tables, quotes, lists */
+code {
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+  background: var(--color-code-bg);
+  padding: 0.15em 0.35em;
+  border-radius: 4px;
+}
+pre {
+  font-family: var(--font-mono);
+  background: var(--color-code-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  padding: var(--space-s);
+  overflow-x: auto;
+  font-size: var(--size-step--1);
+  line-height: 1.5;
+}
+pre code { background: none; padding: 0; font-size: inherit; }
+
+blockquote {
+  border-inline-start: 4px solid var(--color-primary);
+  padding-inline-start: var(--space-s);
+  color: var(--color-muted);
+}
+
+.table-scroll { overflow-x: auto; }
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--size-step--1);
+}
+th, td {
+  text-align: start;
+  padding: var(--space-2xs) var(--space-xs);
+  border-block-end: 1px solid var(--color-border);
+}
+th { font-weight: 600; }
+
+ul, ol { padding-inline-start: var(--space-m); }
+li + li { margin-block-start: var(--space-3xs); }
