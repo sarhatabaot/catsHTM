@@ -14,9 +14,20 @@ import scipy.io as sio
 
 from . import celestial, class_HDF5, params, registry, store
 
-# Cache of loaded index-file arrays (keyed by <cat>_HTM) so the same index is not
-# reloaded repeatedly, e.g. within a loop. See search_htm_ind.
+# Cache of loaded index-file arrays (keyed by "<cat>_HTM_array") so the same index
+# is not reloaded repeatedly, e.g. within a loop. See search_htm_ind. It retains
+# one array per catalog for the process lifetime; call clear_index_cache() to reset.
 d = dict()
+
+
+def clear_index_cache():
+    """Empty the in-process index-file cache (``catsHTM.reader.d``).
+
+    ``cone_search`` / ``search_htm_ind`` cache each catalog's HTM index array for
+    the lifetime of the process. Call this to free that memory, or to force a
+    reload after the on-disk catalogs change — useful in long-lived workers."""
+    d.clear()
+
 
 __all__ = [
     "cone_search",
@@ -26,6 +37,7 @@ __all__ = [
     "load_trix_by_ind",
     "load_colcell",
     "mfind_bin",
+    "clear_index_cache",
 ]
 
 
@@ -271,18 +283,20 @@ def search_htm_ind(Filename, Long, Lat, Radius, path, VarName=None, CatDir=None,
         cat_name = Filename.split("_")[0]
         VarName = cat_name + "_HTM"
 
-    if VarName not in list(d.values()):
+    # Cache by key: `VarName in list(d.values())` would compare a str against the
+    # cached ndarrays (ambiguous-truth ValueError once anything is cached).
+    cache_key = str(VarName) + "_array"
+    if cache_key not in d:
         if verbose:
             print(f"I have not seen the index file corresponding to {VarName} yet")
         DataHTM_indexfile = class_HDF5.HDF5(path + "/" + CatDir + "/" + Filename).load(
             VarName, numpy_array=True
         )  # load the indexfile content
-        d[str(VarName) + "_name"] = VarName
-        d[str(VarName) + "_array"] = DataHTM_indexfile
+        d[cache_key] = DataHTM_indexfile
     else:
         if verbose:
             print(f"I have already loaded the index file corresponding to {VarName}")
-        DataHTM_indexfile = d[str(VarName) + "_array"]
+        DataHTM_indexfile = d[cache_key]
 
     ID = htm_search_cone(
         DataHTM_indexfile, Long, Lat, Radius
