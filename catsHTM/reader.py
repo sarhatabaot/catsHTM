@@ -209,7 +209,6 @@ def cone_search(
             .load(DataName_0, numpy_array=True)
             .T
         )
-        # print('shape of cat is',np.shape(cat))
         for Iid in range(Nid)[1:]:
             FileName = CatFileTemplate % (CatName, FileID[Iid])
             DataName = htmTemplate % ID_matlab[Iid]
@@ -254,12 +253,9 @@ def search_sortedlat(Cat, Long, Lat, Radius):
     Inear = mfind_bin(Cat[:, 1], [Lat - Radius, Lat + Radius])
     Ilow = float(Inear[0])
     Ihigh = min(Ncat, float(Inear[1] + 1))  # add 1 because of the way mfind_bin works
-    # print('Ihigh',Ihigh)#ok
-    # print('Ilow',Ilow)#ok
     Dist = celestial.sphere_dist_fast(
         Long, Lat, Cat[int(Ilow - 1) : int(Ihigh), 0], Cat[int(Ilow - 1) : int(Ihigh), 1]
     )[0]
-    # print('Dist is',Dist)
     Ind = Ilow - 1 + np.argwhere(Dist <= Radius)
     return Ind
 
@@ -328,7 +324,6 @@ def htm_search_cone(
     PolesLong_index=np.arange(6, 11, 2),  # noqa: B008
     PolesLat_index=np.arange(7, 12, 2),  # noqa: B008
 ):
-    # print('I am running htm_search_cone')
     """Description: Search for all HTM leafs intersecting a small circles
     Input  :-Either a table of HTM data or an open HDF5 object in which the HTM data is stored
             -Longitude (radians) to search
@@ -396,13 +391,11 @@ def load_HTM_ind(Filename, VarName, catalogs_dir="./data", CatDir=None):
     Output :- A list of N_trixels dictionnaries containing the 2D matrix info
     example:
     By : Maayane Soumagnac (original Matlab function by Eran Ofek)            August 2018"""
-    # print('I am looking for the data in',catalogs_dir + '/' + CatDir + '/' +Filename)
     Data = class_HDF5.HDF5(catalogs_dir + "/" + CatDir + "/" + Filename).load(
         VarName, numpy_array=True
     )  # as many columns as trixels, 13 lines with:
     #  [index,Father index,son1 index,son2 index,son3 index,son4 index, Pole1 long, Pole1 lat,Pole2 long, Pole2 lat,Pole3 long, Pole3 lat, either Nan or the data]
     N_trixels = np.shape(Data)[1]
-    # print('there are {0} trixels'.format(N_trixels))
     # load this data into a dictionnaries
     # each trixel is a dictionnary
     HTM_list = []  # will end up being a list of N_trixels dictionnaries
@@ -443,7 +436,6 @@ def load_colcell(CatDir, CatName):
         # test=test.transpose()
         Ncol = np.shape(test["ColCell"])[0]
         for i, _j in enumerate(test["ColCell"][:, 0]):
-            # print(str(test['ColCell'][i][0][0]))
             ColCell[i] = str(test["ColCell"][i][0][0])
         for i, _j in enumerate(test["ColUnits"][0, :]):
             if len(test["ColUnits"][0, i]) > 0:
@@ -453,7 +445,6 @@ def load_colcell(CatDir, CatName):
     else:
         Ncol = np.shape(test["ColCell"])[1]
         for i, _j in enumerate(test["ColCell"][0, :]):
-            # print(test['ColCell'][0,i][0])
             ColCell[i] = str(test["ColCell"][0, i][0])
         for i, _j in enumerate(test["ColUnits"][0, :]):
             if len(test["ColUnits"][0, i]) > 0:
@@ -522,14 +513,12 @@ def load_trix_by_ind(
             Ndi = np.shape(DataInd)[0]
             I1 = bin_sear(DataInd[:, 1], SearchParValue[0])
             I2 = bin_sear(DataInd[:, 1], SearchParValue[1])
-            # print('before the if, I1 is {0} and I2 is {1}'.format(I1,I2))
             Ind = DataInd[I1, 0]  # the
             Offset = np.append(DataInd[I1, 0] - 1, 0)
             if I1 == I2:
                 I2 = I2 + 1
             I2 = min(I2, Ndi - 1)
             Block = [1 + DataInd[I2, 0] - DataInd[I1, 0], Ncol]
-            # print('Block is',Block)
             trixel_data = (
                 class_HDF5.HDF5(catalogs_dir + "/" + CatDir + "/" + Filename)
                 .load(Data_set_name, Offset=Offset, Block=Block, numpy_array=True, Verbose=Verbose)
@@ -606,10 +595,7 @@ def mfind_bin(X, Vals):
     I1 = np.ones(Nvals)
     I2 = N * np.ones(Nvals)
     Im = np.floor(0.5 * (I1 + I2)).astype(int)
-    # print('Im is',Im)
     PrevIm = np.zeros(np.shape(Im)[0]).astype(int)
-    # print('PrevIm is', PrevIm)
-    # pdb.set_trace()
     if np.shape(X)[0] < 2:
         if X.size == 0:
             Im = []
@@ -617,18 +603,12 @@ def mfind_bin(X, Vals):
             Im = np.ones(Nvals).astype(int)
     else:
         while not np.all(Im == PrevIm):
-            # print(np.all(Im==PrevIm))
-            # print('X[Im-1] is',X[Im-1])
             FlagU = Vals > X[Im - 1]
-            # print('FlagU is',FlagU)
             FlagD = np.invert(FlagU)
-            # print('FlagD is',FlagD)
             I1[FlagU] = Im[FlagU]
             I2[FlagD] = Im[FlagD]
             PrevIm = Im
             Im = np.floor(0.5 * (I1 + I2)).astype(int)
-            # print('Im is',Im)
-            # print('PrevIm is',PrevIm)
     return Im
 
 
