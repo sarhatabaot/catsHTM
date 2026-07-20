@@ -5,7 +5,6 @@ A python implementation of the celestial functions
 # print __doc__
 import math
 
-# import pdb  # debug leftover, neutralized in Phase 0
 import numpy as np
 
 
@@ -83,7 +82,6 @@ def sphere_dist_fast(RA_1, Dec_1, RA_2, Dec_2):  # used by xmatch_2cats and matc
     )
     PA = np.arctan2(SinPA, CosPA)
     if type(PA) is np.ndarray:
-        # I = find(PA < 0);
         PA[(PA < 0)] = 2.0 * math.pi + PA[(PA < 0)]
     else:
         if PA < 0:
@@ -134,7 +132,6 @@ def cosined2coo(CD1, CD2, CD3):  # TESTED compared with Eran's, ok
     else:
         Long = math.atan2(CD2, CD1)
         SLL = np.sqrt(CD1**2 + CD2**2)
-        # Lat=np.zeros((np.shape(Long)))
         if SLL != 0:
             Lat = np.arctan(CD3 / SLL)
         else:
@@ -157,7 +154,6 @@ def cross_fast(A, B):  # TESTED compared with Eran's, ok
             A[:, 0] * B[:, 1] - A[:, 1] * B[:, 0],
         ]
     )
-    # C=C.flatten()
     return C.T
 
 
@@ -184,7 +180,6 @@ def polysphere_poles(VertLong, VertLat):
     Corners[-1, 1] = CD2_sortPA[0]
     Corners[:-1, 2] = CD3_sortPA
     Corners[-1, 2] = CD3_sortPA[0]
-    # Corners=np.array([[CD1_sortPA,CD2_sortPA,CD3_sortPA],[CD1_sortPA[0],CD2_sortPA[0],CD3_sortPA[0]]])
     Polevec = cross_fast(Corners[:-1, :], Corners[1:, :])
     [PolesLong, PolesLat] = cosined2coo(Polevec[:, 0], Polevec[:, 1], Polevec[:, 2])
     return PolesLong, PolesLat
@@ -396,33 +391,13 @@ def htm_search_cone(HTM, Long, Lat, Radius, Ind):  # NOT TESTED
             if HTM[int(CSons) - 1]["son"] == []:
                 ID.append(CSons)
                 # if ID==[]:
-                #    ID=[CSons]
                 # else:
-                #    #print('I am going to append {0} to ID'.format(CSons))
-                #    #print(ID)
-                #    #print(CSons)
-                #    ID.append(CSons)
-                #   #print('now ID is',ID)
             else:
                 Ind = HTM[int(CSons) - 1]["son"]
                 ID.append(htm_search_cone(HTM, Long, Lat, Radius, Ind))
                 # if isinstance(ID[0],list):
-                #    ID=ID[0]
                 # if ID==[]:
-                #    #print('noooooooo')
-                #    ID=[htm_search_cone(HTM,Long,Lat,Radius,Ind)]
-                #    #print('ID is now',ID)
                 # else:
-                #    #print('yesssss')
-                #    ID.append(htm_search_cone(HTM,Long,Lat,Radius,Ind))
-        """
-        else:
-            print('Flag was 0, i,Flag, ID and Ind are:')
-            print(i)
-            print(Flag[i])
-            print(ID)
-            print(Ind)
-        """
     return ID
 
 
@@ -445,15 +420,12 @@ def gc_mid_section(Pos1, Pos2):
     # [P2,Q2]=np.shape(Pos2)
     # if Q1==2:
     #    [CD1_1,CD2_1,CD3_1]=coo2cosined(Pos1[0],Pos1[1])
-    #    Pos1_tr=np.array([CD1_1,CD2_1,CD3_1])
     # else:
-    #    Pos1_tr=Pos1
 
     # if Q2==2:
     #    [CD1_2, CD2_2, CD3_2] = coo2cosined(Pos2[0], Pos2[1])
     #    Pos2_tr = np.array([CD1_2, CD2_2, CD3_2])
     # else:
-    #    Pos2_tr=Pos2
 
     C = Pos1 + Pos2
     # print np.sum()

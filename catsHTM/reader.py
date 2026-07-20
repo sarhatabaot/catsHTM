@@ -116,7 +116,6 @@ def cone_search(
                         verify_tls  - Verify TLS certificates when fetching. Default is False (the default mirror serves an incomplete certificate chain).
     By : Maayane Soumagnac (original Matlab function by Eran Ofek)            Feb 2018
     Output  : a numpy array where each line is the catalog line for the sources inside the cone"""
-    # start_time=time.time()
     if verbose:
         print("*************")
         print(
@@ -285,24 +284,6 @@ def search_htm_ind(Filename, Long, Lat, Radius, path, VarName=None, CatDir=None,
             print(f"I have already loaded the index file corresponding to {VarName}")
         DataHTM_indexfile = d[str(VarName) + "_array"]
 
-    """
-    #A working alternative to the dictionnay d, with globals()
-    if VarName not in list(globals().values()):
-        if verbose==True:
-            print('I have not see the index file corresponding to {0} yet'.format(VarName))
-        print(path + '/' + CatDir + '/' + Filename)
-        print(VarName)
-        DataHTM_indexfile = class_HDF5.HDF5(path + '/' + CatDir + '/' + Filename).load(VarName,
-                                                                                   numpy_array=True)  # load the indexfile content
-
-        globals()[str(VarName)+'_name'] = VarName
-        globals()[str(VarName)+'_array']= DataHTM_indexfile
-
-    else:
-        if verbose==True:
-            print('I have already loaded the index file corresponding to {0}'.format(VarName))
-        DataHTM_indexfile = globals()[str(VarName)+'_array']
-    """
     ID = htm_search_cone(
         DataHTM_indexfile, Long, Lat, Radius
     )  # ,Son_index=Son_index,PolesLong_index=PolesLong_index,PolesLat_index=PolesLat_index) # returns a list of the ID of the winners mesh, i.e. the meshes that intercept the circle
@@ -426,14 +407,12 @@ def load_colcell(CatDir, CatName):
     ColCelFile = CatDir + "/" + CatName + "_htmColCell.mat"
     test = sio.loadmat(ColCelFile)
     if np.shape(test["ColCell"])[1] < np.shape(test["ColCell"])[0]:
-        # test=test.transpose()
         Ncol = np.shape(test["ColCell"])[0]
     else:
         Ncol = np.shape(test["ColCell"])[1]
     ColCell = np.empty((Ncol), dtype=object)
     ColUnits = np.empty((Ncol), dtype=object)
     if np.shape(test["ColCell"])[1] < np.shape(test["ColCell"])[0]:
-        # test=test.transpose()
         Ncol = np.shape(test["ColCell"])[0]
         for i, _j in enumerate(test["ColCell"][:, 0]):
             ColCell[i] = str(test["ColCell"][i][0][0])

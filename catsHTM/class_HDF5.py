@@ -13,12 +13,9 @@ Reliable:
 called this way from HDF5 import HDF5
 ******************************************************"""
 
-# import pdb  # debug leftover, neutralized in Phase 0
 import os
 
 import h5py
-
-# import pdb
 import numpy as np
 
 

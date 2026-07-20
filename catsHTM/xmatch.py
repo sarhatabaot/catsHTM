@@ -128,7 +128,6 @@ def match_cats(Cat, Refcat, Radius=2, RadiusUnits="arcsec"):
     Ilow = np.zeros(np.shape(Ilowx)[0])
     for r, _s in enumerate(Ilowx):
         Ilow[r] = max(1, Ilowx[r])
-    # Ilow=np.max(1,Ilowx)
 
     Iupp = np.zeros(np.shape(Iuppx)[0])
     for r, _s in enumerate(Iuppx):
@@ -139,7 +138,6 @@ def match_cats(Cat, Refcat, Radius=2, RadiusUnits="arcsec"):
 
     Vec = dict()
     Vec["Nfound"] = np.zeros(Nref)
-    # vectornan=np.empty(Nref)
     # vectornan[:]=np.nan
     Vec["MinDist"] = np.full(Nref, np.nan)  # vectornan
     Vec["MinPa"] = np.full(Nref, np.nan)  # vectornan
@@ -170,7 +168,6 @@ def match_cats(Cat, Refcat, Radius=2, RadiusUnits="arcsec"):
             Resi["Dist"] = Dist[IndRelative]
             Res.append(Resi)
             IndCatMinDist[Iref] = IndCat[MinInd]
-        # #print("Vec['MinDist'] 1.8 is", Vec['MinDist'])# ca met IndCatMinDist[Iref] dans Vec['MinDist'][Iref]
     return Vec, Res, IndCatMinDist  # Match,Ind,IndCatMinDist
 
 
@@ -395,7 +392,6 @@ def xmatch_2cats(
                 print(f"the txt file for {Catname2} exists already, I am removing it")
                 os.remove(output + f"/cross-matching_result_{Catname2}.txt")
 
-    # np.savetxt('indexes.txt',Level1['ptr'])
     print("************** I am looking for overlapping trixels **************")
     start = time.time()
     if Debug:
@@ -423,7 +419,6 @@ def xmatch_2cats(
                     f"I am looking for Catalog_2 ({Catname2}) trixels overlapping with the non-empty trixel #{index_cat1} ({i}/{Nh1}) of Catalog_1 ({Catname1})"
                 )
                 print("there are {} sources in this trixel".format(HTM1[index_cat1 - 1]["Nsrc"]))
-            # start = time.time()
             Cat1 = load_trix_by_ind(
                 Catname1,
                 index_cat1,
@@ -432,7 +427,6 @@ def xmatch_2cats(
                 Verbose=Verbose,
                 store=store1,
             )[0]  # load the content of that trixel (in the form of a numpy array)
-            # ongoing1=time.time()
             # Cat 1 is a numpy array with the content of a trixel that contains sources, at the highest level of Catalog1
             # PolesCoo ok
 
@@ -491,7 +485,6 @@ def xmatch_2cats(
                         Verbose=Verbose,
                         store=store2,
                     )
-                    # ongoing3 = time.time()
                     if len(Cat2) > 0:
                         if len(Cat2tmp) > 0:
                             Cat2 = np.vstack((Cat2, Cat2tmp))
@@ -506,7 +499,6 @@ def xmatch_2cats(
                             np.shape(Cat2)[0]
                 # Cat2ID=np.vstack((Cat2ID,np.array(list(zip(ID2w[i]*np.ones(N2),Ind2+np.array(range(N2)))))))#MAYBE Ind2-1?
                 # else: Cat2 reste vide
-            # ongoing4 = time.time()
             # C'est quoi Cat2? Cat2 is a catalog with the content of *all the Catalogue 2 trixels overlapping with the given trixel of cat1
             # C'est quoi Cat2ID?*
 
@@ -514,10 +506,8 @@ def xmatch_2cats(
                 cat2 = Cat2[
                     Cat2[:, 1].argsort(),
                 ]  # cat2 est Cat2 -l'ensemble des trixels qui overlappent cat1 -trié par Dec croissant. On a besoin de ca pour applyer match_cats.
-                # np.savetxt('cat2.txt', cat2)
                 # SI=Cat2[:, 1].argsort() #SI est les indexes de Dec croissants de Cat2
                 # probleme: cat 2 c est toutes les sources des overlapping trixels. Nous on veut que les sources reelelemt overlapping. donc on run match_cat
-                # ongoing5 = time.time()
                 [Match, Ind, IndCatMinDist] = match_cats(
                     cat2, Cat1, Radius=Search_radius, RadiusUnits="rad"
                 )
@@ -532,8 +522,6 @@ def xmatch_2cats(
                     QueryAllFun(Cat1, Ind, cat2, IndCatMinDist, i, additionnal_args=QueryAllFunPar)
                     # CAREFULLLLLLL it s cat2 not Cat2!!!!
 
-                # ongoing6 = time.time()
-
                 # Match:a dictionnary with the following keys
                 # Match['Nfound']= a vector, the length of cat1, with the number of sources found in the cat2 that are within the search radius from the source in the reference catalog Cat1.
                 # Match['MinDist']=a vector, the size of cat1, wiht the Minimum distance (radians) of sources in cat2 to the source in cat1. NaN if not found
@@ -544,29 +532,11 @@ def xmatch_2cats(
                 # Ind[i]['Num']=Number of sources within search radius
                 # IndCatMinDist:  a vector of indices of cat2 objects which are the closest to the source in cat1. NaN if not found ??
 
-                """ if (~isempty(InPar.QueryAllFun))
-                                % execute InPar.QueryAllFun
-                                %  QueryAllFun(Cat1,Ind,Cat2,varargin)
-                                if (Ih1==Istart)
-                                    Data = [];
-                                end
-
-                                Data = InPar.QueryAllFun(Cat1,Ind,Cat2,IndCatMinDist,InPar.QueryAllFunPar{:},'Data',Data,'Ih1',Ih1,'Nh1',Nh1,'SearchRadius',InPar.SearchRadius);
-                            end"""
                 IsN = np.isnan(
                     IndCatMinDist
                 )  # un tableau de booleans qui est True la ou il y a zero sources cross-matched, et False la ou il y en a
                 IndCatMinDist[IsN] = True  #
                 # if V
-                """
-                    ceci: pas clair a quoi ca sert dans le code de matlab. Je laisse tomber.
-                    print("Cat2ID is",Cat2ID) #ok mais pas sur qu'il dooivent etre identiques
-                    print("SI[IndCatMinDist.astype(int)] is",SI[IndCatMinDist.astype(int)]) #pas ok
-                    pdb.set_trace()
-                    DataInd=Cat2ID[SI[IndCatMinDist.astype(int)],:]
-                    DataInd[IsN,:]=np.nan
-                    print('DataInd is', DataInd)  # pareil que matlab mais pas sur que c est bien
-                    """
 
                 indexes_analog_to_matlab = np.zeros(np.shape(IndCatMinDist))
                 indexes_analog_to_matlab[IndCatMinDist != 1] = IndCatMinDist[IndCatMinDist != 1]
@@ -671,25 +641,6 @@ def xmatch_2cats(
                         print(
                             f"The entries from catalog_1 ({Catname1}) :{cross_matching_result_intermediate_cat1}, cross-matched in catalog_2 ({Catname2}) are {cross_matching_result_intermediate_cat2}"
                         )
-                        """
-                                if (~isempty(InPar.QueryFun))
-                                    % execute InPar.QueryFun
-                                    % QueryFun can select specific sources (by some
-                                    % attributes) from the matched Cat1 and Cat2
-
-                                    FlagSelected       = InPar.QueryFun(Cat1,Cat2matched,InPar.QueryFunPar{:});
-                                    % what to do with FlagSelected?
-                                    Cat1        = Cat1(FlagSelected,:);
-                                    Cat2matched = Cat2matched(FlagSelected,:);
-
-                                end
-
-                                if (~isempty(InPar.SaveFun))
-                                    % execute InPar.SaveFun
-                                    % Fun(Cat1,Cat2matched)
-                                    InPar.SaveFun(Cat1,Cat2matched,InPar.SaveFunPar{:});
-                                end
-                            """
 
                         #'np.shape(cross_matching_result_intermediate_cat1) is ', np.shape(cross_matching_result_intermediate_cat1))
                         #'np.shape(cross_matching_result_intermediate_cat2) is ', np.shape(cross_matching_result_intermediate_cat2))
@@ -798,7 +749,6 @@ def xmatch_2cats(
                                             delimiter=",",
                                         )
                 # time checker:
-                # ongoing7 = time.time()
             else:
                 print(
                     f"None of the trixels of catalog_2 ({Catname2}) overlapping with trixel #{index_cat1} of catalog_1 ({Catname1}) has sources in it"
