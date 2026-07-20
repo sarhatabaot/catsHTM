@@ -111,3 +111,29 @@ def test_registered_ncat_in_file_is_honored(tmp_path):
         assert np.atleast_2d(cat).shape[0] == 1
     finally:
         registry._REGISTRY.pop("GROUP8", None)
+
+
+def test_repeated_cone_search_uses_index_cache(tmp_path):
+    """Regression: the index cache is checked by key, not by scanning d.values()
+    (which hold ndarrays). A second cone_search in one process must not raise, the
+    cache-hit branch must be reachable, and only index arrays (no dead _name
+    entries) are cached. Two+ searches, no cache clear in between."""
+    write_catshtm(tmp_path, "CATA", {5: 1.0})
+    write_catshtm(tmp_path, "CATB", {5: 2.0})
+    for name in ("CATA", "CATB"):
+        registry.register(Catalog(name=name))
+    ra, dec = math.radians(RA_DEG), math.radians(DEC_DEG)
+    try:
+        a1 = catsHTM.cone_search("CATA", ra, dec, 10.0, catalogs_dir=str(tmp_path))  # caches CATA
+        b = catsHTM.cone_search(
+            "CATB", ra, dec, 10.0, catalogs_dir=str(tmp_path)
+        )  # raised before fix
+        a2 = catsHTM.cone_search("CATA", ra, dec, 10.0, catalogs_dir=str(tmp_path))  # cache hit
+        assert np.atleast_2d(a1[0]).shape[0] == 1
+        assert np.atleast_2d(b[0]).shape[0] == 1
+        assert np.atleast_2d(a2[0]).shape[0] == 1
+        # one index array per catalog, keyed by "<cat>_HTM_array"; no "_name" entries
+        assert set(catsHTM.reader.d) == {"CATA_HTM_array", "CATB_HTM_array"}
+    finally:
+        registry._REGISTRY.pop("CATA", None)
+        registry._REGISTRY.pop("CATB", None)

@@ -62,6 +62,7 @@ Backward-compatible shim returning a catalog's on-disk directory; now delegates 
 | `load_trix_by_ind(CatName, index, ...)` | load one trixel's rows by index |
 | `load_colcell(CatDir, CatName)` | read a `.mat` column map |
 | `read_ztf_HDF_matched(FieldID, Lines, ...)` | read matched ZTF light-curve rows |
+| `clear_index_cache()` | empty the in-process HTM-index cache (free memory / force reload) |
 
 ## Version
 

@@ -20,11 +20,11 @@ def _clear_index_cache():
     """``script.py`` caches loaded index files in a module-level dict keyed by
     ``<cat>_HTM``; the registry and store warn once per unknown name / TLS-off.
     Clear all three around every test so fixtures stay isolated."""
-    catsHTM.script.d.clear()
+    catsHTM.clear_index_cache()
     registry._warned_unknown.clear()
     store._warned_tls = False
     yield
-    catsHTM.script.d.clear()
+    catsHTM.clear_index_cache()
     registry._warned_unknown.clear()
     store._warned_tls = False
 
