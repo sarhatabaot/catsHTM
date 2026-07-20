@@ -23,6 +23,14 @@ The HDF5/HTM format, designed to store and provide fast access for large astrono
 
 The `catsHTM` package is also described in a paper by [Soumagnac & Ofek 2018](https://arxiv.org/abs/1805.02666).
 
+## Authors & history
+
+The **algorithm** and the **HDF5/HTM catalog format** were designed by **Eran O. Ofek** as part of the MATLAB Astronomy & Astrophysics Toolbox (Ofek 2014). The original **Python implementation** was written by **Maayane T. Soumagnac** ([maayane/catsHTM](https://github.com/maayane/catsHTM)); the format is described in [Soumagnac & Ofek 2018](https://arxiv.org/abs/1805.02666).
+
+**catsHTM-py** ([sarhatabaot/catsHTM](https://github.com/sarhatabaot/catsHTM)) is a modernized fork by **Omer Oreg** ([@sarhatabaot](https://github.com/sarhatabaot)) and *the catsHTM-py contributors*: Python ≥3.12, `uv` tooling, a pluggable catalog registry, on-demand and bulk data download, a test suite, and self-hosted docs. It builds on — and preserves attribution to — the original work above.
+
+Licensed under **Apache-2.0** (same as upstream). See [`LICENSE.txt`](LICENSE.txt) and [`NOTICE`](NOTICE).
+
 ## Credit
 
 If you are using one of the large catalogs, or this tool, please give the specific reference and acknowledgments to the catalogs you used (see [list](https://webhome.weizmann.ac.il/home/eofek/matlab/doc/catsHTMcredit.html)) and add the following acknowledgment:
