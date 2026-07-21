@@ -32,8 +32,14 @@ jobs:
         uses: astral-sh/setup-uv@v6
         with:
           python-version: "3.12"
+      - name: Validate pyproject.toml
+        run: |
+          uv run --with validate-pyproject validate-pyproject pyproject.toml
+          uv run python scripts/validate_pyproject.py
       - name: Build sdist and wheel
         run: uv build
+      - name: Check built distributions
+        run: uv run --with twine twine check --strict dist/*
       - name: Upload dist artifact
         uses: actions/upload-artifact@v4
         with:
