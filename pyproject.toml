@@ -1,10 +1,11 @@
 [project]
-name = "catsHTM-py"
+name = "catshtm-py"
 version = "0.3.0"
 description = "Fast access and cross-matching of large astronomical catalogs (HDF5/HTM format). Python line of the Matlab-origin catsHTM."
 readme = "README.md"
 requires-python = ">=3.12"
-license = { text = "Apache-2.0" }
+license = "Apache-2.0"
+license-files = ["LICENSE.txt", "NOTICE"]
 authors = [
     { name = "Maayane T. Soumagnac" },
     { name = "Eran O. Ofek" },
@@ -16,7 +17,6 @@ keywords = ["astronomy", "catalogs", "cone-search", "cross-matching", "HTM", "HD
 classifiers = [
     "Intended Audience :: Science/Research",
     "Topic :: Scientific/Engineering :: Astronomy",
-    "License :: OSI Approved :: Apache Software License",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
@@ -35,7 +35,7 @@ dependencies = [
 Homepage = "https://github.com/sarhatabaot/catsHTM"
 Source = "https://github.com/sarhatabaot/catsHTM"
 "Bug Reports" = "https://github.com/sarhatabaot/catsHTM/issues"
-"Upstream (Matlab/Python original)" = "https://github.com/maayane/catsHTM"
+Upstream = "https://github.com/maayane/catsHTM"
 
 [build-system]
 requires = ["hatchling"]
@@ -52,6 +52,7 @@ dev = [
     "pytest>=8",
     "pytest-cov",
     "ruff",
+    "validate-pyproject",
 ]
 
 [tool.pytest.ini_options]

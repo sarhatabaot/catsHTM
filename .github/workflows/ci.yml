@@ -29,10 +29,14 @@ jobs:
           enable-cache: true
       - name: Install
         run: uv sync
+      - name: Validate pyproject.toml
+        run: |
+          uv run validate-pyproject pyproject.toml
+          uv run python scripts/validate_pyproject.py
       - name: Lint (ruff)
         run: uv run ruff check .
       - name: Format check (ruff)
-        run: uv run ruff format --check catsHTM tests
+        run: uv run ruff format --check catsHTM tests scripts
       - name: Test
         # The e2e suite is opt-in (needs CATSHTM_E2E=1 + network); CI runs offline.
         run: uv run pytest -q
