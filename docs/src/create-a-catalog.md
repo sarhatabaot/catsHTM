@@ -67,7 +67,8 @@ catsHTM.create_catalog(table, "MYSURVEY", "./data", htm_level=8)
 ```
 
 Higher levels take longer to build. A test with a million sources across the sky
-and 20 columns took 9 seconds at level 7 and 162 seconds at level 10.
+and 20 columns took 9 seconds at level 7 and 162 seconds at level 10. See
+[Performance](/performance/) for measurements of a real survey.
 
 ## Memory
 
