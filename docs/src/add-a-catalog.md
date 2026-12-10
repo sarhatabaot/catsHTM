@@ -45,7 +45,7 @@ names (`col0`, `col1`, …) are returned. The built-in `GLADEplus`, `GAIAEDR3` a
 | `cat_dir` | `name` | on-disk subdirectory under `catalogs_dir` |
 | `ncat_in_file` | `100` | trixel datasets grouped per HDF5 file |
 | `columns` | `None` | `{name: column_index}` map; bypasses the `.mat` |
-| `base_url` | `None` | mirror path tail (for a future on-demand store) |
+| `base_url` | `cat_dir` | where the catalog is on the download server, if not in `cat_dir` |
 | `index_file_template` | `%s_htm.hdf5` | index filename template |
 | `cat_file_template` | `%s_htm_%06d.hdf5` | trixel filename template |
 | `htm_template` | `htm_%06d` | trixel dataset-name template |

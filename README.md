@@ -338,7 +338,7 @@ Currently, the following catalogs are available in this format (alphabetical ord
 * GAIA/DR1 (input name: `GAIADR1`) -  (~1.1x10^9 sources).
 * GAIA/DR2 (input name: `GAIADR2`) - NEW! (~1.6x10^9 sources)
 * GAIA/EDR3 (input name: `GAIAEDR3`) - NEW! (~1.8x10^9 sources)
-* GALEX (input name: `GALEX`) -  GALAEX/GR6Plus7 (~1.7x10^8 sources).
+* GALEX (input name: `GALEXAIS` to download it from wao-data, `GALEX` for older local copies) -  GALAEX/GR6Plus7 (~1.7x10^8 sources).
 * HSC/v2 (input name: `HSCv2`)- Hubble source catalog
 * IPHAS/DR2 (input name: `IPHAS`)
 * NED redshifts (input name: `NEDz`)
