@@ -37,8 +37,8 @@ class Catalog:
 
     Only ``name`` is required. ``cat_dir`` defaults to the name; ``columns`` (a
     ``{name: column_index}`` map) is optional and, when given, lets ``cone_search``
-    skip the ``.mat`` column file entirely. ``base_url`` is the mirror path tail,
-    used by a future trixel store (not by the local reader).
+    skip the ``.mat`` column file entirely. ``base_url`` is the path under the mirror,
+    and defaults to the directory.
     """
 
     name: str
@@ -123,6 +123,7 @@ _LEGACY_DIRS = {
     "GAIADR2": "GAIA/DR2",
     "GAIAEDR3": "GAIA/DRE3",
     "GALEX": "GALEX/DR6Plus7",
+    "GALEXAIS": "GALEX/DR6Plus7",  # the name of its files on wao-data
     "HSCv2": "HST/HSCv2",
     "IPHAS": "IPHAS/DR2",
     "NEDz": "NED/20180502",
@@ -146,7 +147,6 @@ _LEGACY_PASSTHROUGH = [
     "Cosmos",
     "FIRST",
     "NVSS",
-    "PS1",
     "PTFpc",
     "PGC",
     "ROSATfsc",
@@ -158,7 +158,7 @@ _LEGACY_PASSTHROUGH = [
 ]
 
 # Science catalogs with column maps validated against the marshal reader (ADR 0005).
-# ``base_url`` is the tail under the wao-data mirror; a future store consumes it.
+# ``base_url`` is the path under the wao-data mirror.
 _BUILTIN_SCIENCE = [
     Catalog(
         name="GLADEplus",
@@ -189,6 +189,7 @@ def _seed_builtins() -> None:
         register(Catalog(name=name, cat_dir=directory))
     for name in _LEGACY_PASSTHROUGH:
         register(Catalog(name=name))
+    register(Catalog(name="PS1", base_url="PS1/DR1"))  # kept in plain PS1/ locally
     for cat in _BUILTIN_SCIENCE:
         register(cat)
 

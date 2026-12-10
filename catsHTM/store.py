@@ -51,9 +51,9 @@ class TrixelStore:
     @classmethod
     def from_catalog(cls, cat, catalogs_dir, mirror_root=DEFAULT_MIRROR_ROOT, **kwargs):
         """Build a store for a registry ``Catalog``: the remote base is
-        ``mirror_root`` + the catalog's ``base_url`` tail (or its name), and the
+        ``mirror_root`` + the catalog's ``base_url`` tail (or its directory), and the
         local cache is ``catalogs_dir / cat.directory``."""
-        tail = (cat.base_url or cat.name).strip("/")
+        tail = (cat.base_url or cat.directory).removeprefix("./").strip("/")
         base_url = f"{str(mirror_root).rstrip('/')}/{tail}"
         return cls(base_url, Path(catalogs_dir) / cat.directory, **kwargs)
 

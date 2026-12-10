@@ -75,6 +75,51 @@ def test_from_catalog_builds_base_and_cache(tmp_path):
     assert s.cache_dir == tmp_path / "GLADEplus"
 
 
+def test_from_catalog_looks_in_the_catalogs_directory(tmp_path):
+    cat = Catalog(name="ALIAS", cat_dir="./SURVEY/DR2")
+    s = store.TrixelStore.from_catalog(cat, tmp_path, "https://m.example/catsHTM")
+    assert s.base_url == "https://m.example/catsHTM/SURVEY/DR2"
+    assert s.cache_dir == tmp_path / "SURVEY/DR2"
+
+
+@pytest.mark.parametrize(
+    ("name", "tail"),
+    [
+        ("TMASS", "2MASS"),
+        ("GAIADR2", "GAIA/DR2"),
+        ("ztfDR1var", "ZTF/ztfDR1var"),
+        ("PS1", "PS1/DR1"),
+        ("GALEXAIS", "GALEX/DR6Plus7"),
+        ("GLADEplus", "GLADE/plus"),
+        ("FIRST", "FIRST"),
+    ],
+)
+def test_builtin_catalogs_on_the_default_mirror(tmp_path, name, tail):
+    s = store.TrixelStore.from_catalog(registry.get(name), tmp_path)
+    assert s.base_url == f"{store.DEFAULT_MIRROR_ROOT}/{tail}"
+
+
+def test_cone_search_fetches_a_catalog_whose_directory_is_not_its_name(serve_dir, tmp_path):
+    root, base = serve_dir
+    write_catshtm(root, "ALIAS", {5: 42.0}, write_mat=False)
+    (root / "SURVEY").mkdir()
+    (root / "ALIAS").rename(root / "SURVEY" / "DR2")
+    registry.register(Catalog(name="ALIAS", cat_dir="SURVEY/DR2", columns={"val": 5}))
+    try:
+        cat, _, _ = catsHTM.cone_search(
+            "ALIAS",
+            math.radians(RA_DEG),
+            math.radians(DEC_DEG),
+            10.0,
+            catalogs_dir=str(tmp_path / "cache"),
+            fetch=True,
+            mirror_root=base,
+        )
+        assert np.atleast_2d(cat)[0, 5] == pytest.approx(42.0)
+    finally:
+        registry._REGISTRY.pop("ALIAS", None)
+
+
 def test_verify_tls_false_warns_once(tmp_path):
     with pytest.warns(UserWarning, match="TLS certificate verification is disabled"):
         store.TrixelStore("https://x", tmp_path / "a", verify_tls=False)
