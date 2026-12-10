@@ -14,7 +14,7 @@ from astropy.table import MaskedColumn, QTable, Table
 from astropy.utils.masked import Masked
 
 import catsHTM
-from catsHTM import builder, htm, reader, registry
+from catsHTM import builder, files, htm, reader, registry
 from catsHTM.registry import Catalog
 
 RA = np.array([10.0, 150.0, 359.9999])  # deg
@@ -46,7 +46,7 @@ def search(tmp_path, i=0, name="TEST"):
     return np.atleast_2d(cat), list(names), list(units)
 
 
-def files(directory):
+def contents(directory):
     return {p.name: p.read_bytes() for p in directory.iterdir()}
 
 
@@ -321,10 +321,10 @@ def test_registered(tmp_path):
 
 
 def test_refuses_to_replace_by_default(tmp_path):
-    before = files(create(tmp_path))
+    before = contents(create(tmp_path))
     with pytest.raises(FileExistsError, match="overwrite=True"):
         create(tmp_path, frame()[:1])
-    assert files(tmp_path / "TEST") == before
+    assert contents(tmp_path / "TEST") == before
 
 
 def test_replaced_catalog_is_read_in_the_same_session(tmp_path):
@@ -359,13 +359,13 @@ def test_never_replaces_what_is_not_a_directory(tmp_path, kind):
 
 @pytest.mark.parametrize("stage", ["write", "rename"])
 def test_failure_leaves_the_old_catalog(tmp_path, monkeypatch, stage):
-    before = files(create(tmp_path))
+    before = contents(create(tmp_path))
 
     def boom(*args, **kwargs):
         raise OSError("disk full")
 
     if stage == "write":
-        monkeypatch.setattr(builder, "write_colcell", boom)  # the last file written
+        monkeypatch.setattr(files, "write_colcell", boom)  # the last file written
     else:
         rename = os.rename
         monkeypatch.setattr(
@@ -373,12 +373,12 @@ def test_failure_leaves_the_old_catalog(tmp_path, monkeypatch, stage):
         )
     with pytest.raises(OSError, match="disk full"):
         create(tmp_path, frame()[:1], overwrite=True)
-    assert files(tmp_path / "TEST") == before
+    assert contents(tmp_path / "TEST") == before
     assert os.listdir(tmp_path) == ["TEST"]
 
 
 def test_old_catalog_survives_even_if_it_cannot_be_put_back(tmp_path, monkeypatch):
-    before = files(create(tmp_path))
+    before = contents(create(tmp_path))
     rename = os.rename
 
     def broken(a, b):
@@ -390,7 +390,7 @@ def test_old_catalog_survives_even_if_it_cannot_be_put_back(tmp_path, monkeypatc
     with pytest.raises(OSError, match="disk full"):
         create(tmp_path, overwrite=True)
     (work,) = tmp_path.iterdir()
-    assert files(work / "old") == before
+    assert contents(work / "old") == before
 
 
 def test_directory_has_ordinary_permissions(tmp_path):

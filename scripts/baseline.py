@@ -3,6 +3,7 @@ MATLAB-built copy on wao-data.
 
     uv run scripts/baseline.py first                  # 5 builds, then verify
     uv run scripts/baseline.py nvss --cpus 4 --runs 3
+    uv run scripts/baseline.py nvss --chunk-rows 100000   # as if larger than memory
 
 Keeps several hundred MB per catalog in ``data/<catalog>/`` (git-ignored) and needs the
 network the first time. Each build runs in a fresh process, at low priority, limited to
@@ -190,18 +191,25 @@ def download(catalog):
     return upstream
 
 
-def build(catalog, out, level):
+def in_chunks(table, rows):
+    for start in range(0, len(table), rows):
+        chunk = slice(start, start + rows)
+        yield table.iloc[chunk] if isinstance(table, pd.DataFrame) else table[chunk]
+
+
+def build(catalog, out, level, chunk_rows):
     """One timed build, in this process."""
     start = time.perf_counter()
     table = catalog.read(source_path(catalog))
     read = time.perf_counter()
     catsHTM.create_catalog(
-        table,
+        in_chunks(table, chunk_rows) if chunk_rows else table,
         catalog.name,
         out,
         column_units=catalog.units,
         htm_level=level,
         overwrite=True,
+        max_memory_gb=0.1,  # only matters for chunks: several batches
     )
     done = time.perf_counter()
     used = resource.getrusage(resource.RUSAGE_SELF)
@@ -216,13 +224,13 @@ def build(catalog, out, level):
     }
 
 
-def limited_build(catalog, out, level, cpus):
+def limited_build(catalog, out, level, cpus, chunk_rows):
     limits = []
     if shutil.which("systemd-run"):
         limits = ["systemd-run", "--user", "--scope", "-q", "-p", f"CPUQuota={cpus * 100}%"]
         limits += ["-p", "MemoryMax=6G", "-p", "MemorySwapMax=0"]
     command = [*limits, "nice", "-n", "10", sys.executable, __file__, catalog]
-    command += ["--worker", str(out), "--level", str(level)]
+    command += ["--worker", str(out), "--level", str(level), "--chunk-rows", str(chunk_rows)]
     threads = dict.fromkeys(("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS"), str(cpus))
     done = subprocess.run(
         command, check=True, stdout=subprocess.PIPE, text=True, env={**os.environ, **threads}
@@ -437,6 +445,7 @@ def main() -> int:
     parser.add_argument("catalog", choices=CATALOGS)
     parser.add_argument("--runs", type=int, default=5)
     parser.add_argument("--cpus", type=int, default=2)
+    parser.add_argument("--chunk-rows", type=int, default=0)
     parser.add_argument("--worker", help=argparse.SUPPRESS)
     parser.add_argument("--level", help=argparse.SUPPRESS)
     args = parser.parse_args()
@@ -445,16 +454,21 @@ def main() -> int:
     warnings.filterwarnings("ignore", message=".*TLS certificate verification")
     if args.worker:
         level = args.level if args.level == "auto" else int(args.level)
-        print(json.dumps(build(catalog, args.worker, level)))
+        print(json.dumps(build(catalog, args.worker, level, args.chunk_rows)))
         return 0
 
     upstream = download(catalog)
-    report = {"catalog": catalog.name, "machine": machine(args.cpus), "builds": {}}
+    report = {
+        "catalog": catalog.name,
+        "chunk_rows": args.chunk_rows,
+        "machine": machine(args.cpus),
+        "builds": {},
+    }
     for level in (LEVEL, "auto"):
         out = folder / f"built-{level}"
         runs = []
         for i in range(args.runs):
-            runs.append(limited_build(args.catalog, out, level, args.cpus))
+            runs.append(limited_build(args.catalog, out, level, args.cpus, args.chunk_rows))
             print(f"level {level}, run {i + 1}: {runs[-1]}", flush=True)
         report["builds"][str(level)] = {
             "median": {key: statistics.median(run[key] for run in runs) for key in runs[0]},

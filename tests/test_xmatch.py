@@ -15,7 +15,7 @@ import pytest
 from synthcat import write_catshtm
 
 import catsHTM
-from catsHTM import builder, celestial, registry
+from catsHTM import celestial, files, registry
 from catsHTM.registry import Catalog
 
 
@@ -143,9 +143,7 @@ def run_xmatch(root, cat1, cat2, level1, level2, radius):
     out.mkdir()
     for name, cat, level in (("CATA", cat1, level1), ("CATB", cat2, level2)):
         data = np.column_stack([cat, np.arange(len(cat))])
-        builder.write_catalog(
-            root / name, name, data, ["RA", "Dec", "Id"], ["rad", "rad", ""], level
-        )
+        files.write_catalog(root / name, name, data, ["RA", "Dec", "Id"], ["rad", "rad", ""], level)
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
         catsHTM.xmatch_2cats(
