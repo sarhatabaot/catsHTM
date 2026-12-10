@@ -243,7 +243,7 @@ def machine(cpus) -> dict:
     if Path("/proc/cpuinfo").exists():
         lines = Path("/proc/cpuinfo").read_text().splitlines()
         cpu = next((x.split(":")[1].strip() for x in lines if x.startswith("model name")), cpu)
-    commit = ["git", "-C", str(ROOT), "rev-parse", "--short", "HEAD"]
+    commit = ["git", "-C", str(ROOT), "describe", "--always", "--dirty", "--exclude=*"]
     return {
         "date": datetime.date.today().isoformat(),
         "cpu": cpu,

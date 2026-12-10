@@ -37,7 +37,7 @@ present. See [Catalog data](/data/).
 
 ## Creating catalogs
 
-### `create_catalog(data, name, out_dir, *, ra="ra", dec="dec", coord_units=None, column_names=None, column_units=None, htm_level="auto", overwrite=False, max_memory_gb=2)`
+### `create_catalog(data, name, out_dir, *, ra="ra", dec="dec", coord_units=None, column_names=None, column_units=None, htm_level="auto", overwrite=False, max_memory_gb=2, workers=1)`
 
 Build a catalog from an Astropy `Table`, a pandas `DataFrame` or a 2-D array, or
 from an iterable of them if it does not fit in memory. The files go in

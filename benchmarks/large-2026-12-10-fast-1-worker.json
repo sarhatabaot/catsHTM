@@ -1,0 +1,62 @@
+{
+ "million_sources": 100,
+ "machine": {
+  "date": "2026-12-10",
+  "cpu": "Intel(R) Core(TM) Ultra 7 155H",
+  "threads": 22,
+  "memory_gb": 47,
+  "limit": "2 CPUs, 4 GB, nice 10",
+  "load_average": 3.35693359375,
+  "commit": "c650f45-dirty",
+  "python": "3.13.11",
+  "numpy": "2.5.1",
+  "h5py": "3.16.0",
+  "astropy": "8.0.3",
+  "pandas": "3.1.2"
+ },
+ "build": {
+  "workers": 1,
+  "total_s": 228.90382508106995,
+  "making_the_data_s": 31.22780889540445,
+  "cpu_s": 216.585409,
+  "cgroup_peak_gb": 4.294967296,
+  "size_gb": 16.173273784
+ },
+ "checks": [
+  {
+   "check": "automatic level",
+   "passed": true,
+   "detail": "level 8"
+  },
+  {
+   "check": "number of sources",
+   "passed": true,
+   "detail": "100,000,000"
+  },
+  {
+   "check": "every value of every source",
+   "passed": true,
+   "detail": "2,000,000,000 values"
+  },
+  {
+   "check": "every source in the right trixel",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "every trixel sorted by Dec",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "index counts",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "cone searches find the source",
+   "passed": true,
+   "detail": "1500 searches, 0 missed, 2.2 ms each"
+  }
+ ]
+}

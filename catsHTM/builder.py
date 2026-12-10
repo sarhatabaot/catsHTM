@@ -30,6 +30,7 @@ def create_catalog(
     htm_level="auto",
     overwrite=False,
     max_memory_gb=2,
+    workers=1,
 ) -> Path:
     """Build a catsHTM catalog from a table, ready for ``cone_search``.
 
@@ -53,6 +54,8 @@ def create_catalog(
     overwrite : replace an existing catalog of this name.
     max_memory_gb : for an iterable, how much of the catalog to sort in memory at a
         time. Reading a table, and finding its trixels, takes memory besides this.
+    workers : for an iterable, how many CPU cores to use. Each also needs memory for
+        another table.
 
     Returns the catalog's directory. If anything fails, an existing catalog is left
     as it was.
@@ -62,6 +65,8 @@ def create_catalog(
         htm.check_level(htm_level)
     if not max_memory_gb > 0:
         raise ValueError(f"max_memory_gb must be positive, not {max_memory_gb!r}")
+    if isinstance(workers, bool) or not isinstance(workers, int) or workers < 1:
+        raise ValueError(f"workers must be a whole number from 1, not {workers!r}")
     out_dir = Path(out_dir)
     target = out_dir / name
     _check_target(target, name, overwrite)
@@ -80,7 +85,13 @@ def create_catalog(
             (work / "runs").mkdir()
             try:
                 external.write_catalog(
-                    work / "new", name, chunks(), htm_level, work / "runs", max_memory_gb * 1e9
+                    work / "new",
+                    name,
+                    chunks(),
+                    htm_level,
+                    work / "runs",
+                    max_memory_gb * 1e9,
+                    workers,
                 )
             finally:
                 shutil.rmtree(work / "runs", ignore_errors=True)

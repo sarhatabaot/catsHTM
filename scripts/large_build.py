@@ -17,6 +17,7 @@ import shutil
 import subprocess
 import sys
 import time
+from pathlib import Path
 
 import h5py
 import numpy as np
@@ -58,7 +59,13 @@ def checksum(rows) -> int:
     return int(total.sum(dtype=np.uint64))
 
 
-def build(n_chunks):
+def cgroup_peak() -> int:
+    """Peak memory of all processes together, files in the system's cache included."""
+    path = Path("/proc/self/cgroup").read_text().strip().split("::")[-1]
+    return int(Path(f"/sys/fs/cgroup{path}/memory.peak").read_text())
+
+
+def build(n_chunks, workers):
     waiting, expected = 0.0, 0
 
     def chunks():
@@ -73,15 +80,22 @@ def build(n_chunks):
 
     start = time.perf_counter()
     catsHTM.create_catalog(
-        chunks(), NAME, OUT, coord_units="rad", column_names=NAMES, overwrite=True
+        chunks(),
+        NAME,
+        OUT,
+        coord_units="rad",
+        column_names=NAMES,
+        overwrite=True,
+        workers=workers,
     )
     total = time.perf_counter() - start
-    used = resource.getrusage(resource.RUSAGE_SELF)
+    used = [resource.getrusage(w) for w in (resource.RUSAGE_SELF, resource.RUSAGE_CHILDREN)]
     return {
-        "create_catalog_s": total - waiting,
+        "workers": workers,
+        "total_s": total,  # includes making_the_data_s, which is not done in parallel
         "making_the_data_s": waiting,
-        "cpu_s": used.ru_utime + used.ru_stime,
-        "peak_mb": used.ru_maxrss / 1024,
+        "cpu_s": sum(u.ru_utime + u.ru_stime for u in used),
+        "cgroup_peak_gb": cgroup_peak() / 1e9,
         "size_gb": sum(f.stat().st_size for f in (OUT / NAME).iterdir()) / 1e9,
         "checksum": expected,
     }
@@ -151,11 +165,12 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--sources", type=int, default=100, help="millions")
     parser.add_argument("--cpus", type=int, default=2)
+    parser.add_argument("--workers", type=int, default=1)
     parser.add_argument("--memory-gb", type=int, default=4)
     parser.add_argument("--worker", action="store_true", help=argparse.SUPPRESS)
     args = parser.parse_args()
     if args.worker:
-        print(json.dumps(build(args.sources)))
+        print(json.dumps(build(args.sources, args.workers)))
         return 0
 
     OUT.mkdir(parents=True, exist_ok=True)
@@ -166,7 +181,7 @@ def main() -> int:
     limits = ["systemd-run", "--user", "--scope", "-q", "-p", f"CPUQuota={args.cpus * 100}%"]
     limits += ["-p", f"MemoryMax={args.memory_gb}G", "-p", "MemorySwapMax=0"]
     command = [*limits, "nice", "-n", "10", sys.executable, __file__, "--worker"]
-    command += ["--sources", str(args.sources)]
+    command += ["--sources", str(args.sources), "--workers", str(args.workers)]
     done = subprocess.run(command, check=True, stdout=subprocess.PIPE, text=True)
     result = json.loads(done.stdout.splitlines()[-1])
     print(result, flush=True)
