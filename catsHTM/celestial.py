@@ -44,10 +44,11 @@ def cone_in_polysphere(PolesLong, PolesLat, Long, Lat, Radius):
     # Latitudes_circle=Lat # N latitudes de cercles
     # Radius_circles=Radius # N radius de cercles
 
-    Dist = np.arccos(
-        np.multiply(np.sin(PolesLat), np.sin(Lat))
-        + np.multiply(np.cos(PolesLat), np.cos(Lat)) * np.cos(PolesLong - Long)
-    )
+    CosDist = np.multiply(np.sin(PolesLat), np.sin(Lat)) + np.multiply(
+        np.cos(PolesLat), np.cos(Lat)
+    ) * np.cos(PolesLong - Long)
+    # Rounding can push the cosine past +-1, and a NaN distance would drop the trixel.
+    Dist = np.arccos(np.clip(CosDist, -1.0, 1.0))
     Flag = np.zeros(np.shape(Dist)[1])
     for i in range(np.shape(Dist)[1]):  # optimize
         Flag[i] = all(Dist[:, i] <= 0.5 * math.pi + Radius)  # 1 if all distances are smaller than..
@@ -55,12 +56,14 @@ def cone_in_polysphere(PolesLong, PolesLat, Long, Lat, Radius):
 
 
 def sphere_distance_fast(RA_1, Dec_1, RA_2, Dec_2):  # RADIANS!
-
-    Dist = np.arccos(
-        np.sin(Dec_1) * np.sin(Dec_2) + np.cos(Dec_1) * np.cos(Dec_2) * np.cos(RA_1 - RA_2)
+    # Haversine, as in AstroPack's celestial.coo.sphere_dist_fast. The arccos form
+    # gave NaN for coincident points when rounding pushed its argument above 1; the
+    # minimum() guards arcsin the same way for opposite points.
+    hav = (
+        np.sin(0.5 * (Dec_2 - Dec_1)) ** 2
+        + np.cos(Dec_1) * np.cos(Dec_2) * np.sin(0.5 * (RA_2 - RA_1)) ** 2
     )
-
-    return Dist
+    return 2 * np.arcsin(np.minimum(1.0, np.sqrt(hav)))
 
 
 def sphere_dist_fast(RA_1, Dec_1, RA_2, Dec_2):  # used by xmatch_2cats and match_cats
