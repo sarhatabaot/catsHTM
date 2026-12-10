@@ -12,6 +12,7 @@
     { "text": "Cross-match", "url": "/crossmatch/" },
     { "text": "Create a catalog", "url": "/create-a-catalog/" },
     { "text": "Add a catalog", "url": "/add-a-catalog/" },
+    { "text": "Performance", "url": "/performance/" },
     { "text": "API", "url": "/api/" }
   ]
 }

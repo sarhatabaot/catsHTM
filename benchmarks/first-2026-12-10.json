@@ -1,0 +1,213 @@
+{
+ "machine": {
+  "date": "2026-12-10",
+  "cpu": "Intel(R) Core(TM) Ultra 7 155H",
+  "threads": 22,
+  "memory_gb": 47,
+  "limit": "2 CPUs, 6 GB, nice 10",
+  "load_average": 4.01904296875,
+  "commit": "8685588",
+  "python": "3.13.11",
+  "numpy": "2.5.1",
+  "h5py": "3.16.0",
+  "astropy": "8.0.3"
+ },
+ "builds": {
+  "7": {
+   "median": {
+    "read_s": 1.1558669700752944,
+    "create_catalog_s": 4.398660495062359,
+    "cpu_s": 6.133,
+    "peak_mb": 518.875,
+    "files": 153,
+    "size_mb": 116.432176
+   },
+   "runs": [
+    {
+     "read_s": 1.1922041749348864,
+     "create_catalog_s": 4.398660495062359,
+     "cpu_s": 6.133,
+     "peak_mb": 518.875,
+     "files": 153,
+     "size_mb": 116.432176
+    },
+    {
+     "read_s": 1.1480874519329518,
+     "create_catalog_s": 4.362964831991121,
+     "cpu_s": 6.0795319999999995,
+     "peak_mb": 517.9296875,
+     "files": 153,
+     "size_mb": 116.432176
+    },
+    {
+     "read_s": 1.156939114909619,
+     "create_catalog_s": 4.528882033075206,
+     "cpu_s": 6.235912,
+     "peak_mb": 517.97265625,
+     "files": 153,
+     "size_mb": 116.432176
+    },
+    {
+     "read_s": 1.1558669700752944,
+     "create_catalog_s": 4.5745387360220775,
+     "cpu_s": 6.2858540000000005,
+     "peak_mb": 519.04296875,
+     "files": 153,
+     "size_mb": 116.432176
+    },
+    {
+     "read_s": 1.1183019010350108,
+     "create_catalog_s": 4.3746146720368415,
+     "cpu_s": 6.048918,
+     "peak_mb": 519.13671875,
+     "files": 153,
+     "size_mb": 116.432176
+    }
+   ]
+  },
+  "auto": {
+   "median": {
+    "read_s": 1.1472894619219005,
+    "create_catalog_s": 2.0576153789879754,
+    "cpu_s": 3.771487,
+    "peak_mb": 518.72265625,
+    "files": 24,
+    "size_mb": 107.21472
+   },
+   "runs": [
+    {
+     "read_s": 1.143729855073616,
+     "create_catalog_s": 2.0576153789879754,
+     "cpu_s": 3.767428,
+     "peak_mb": 518.57421875,
+     "files": 24,
+     "size_mb": 107.21472
+    },
+    {
+     "read_s": 1.1472894619219005,
+     "create_catalog_s": 2.0030795600032434,
+     "cpu_s": 3.6953099999999997,
+     "peak_mb": 518.72265625,
+     "files": 24,
+     "size_mb": 107.21472
+    },
+    {
+     "read_s": 1.1276401480427012,
+     "create_catalog_s": 2.0485361899482086,
+     "cpu_s": 3.771487,
+     "peak_mb": 519.375,
+     "files": 24,
+     "size_mb": 107.21472
+    },
+    {
+     "read_s": 1.1734705809503794,
+     "create_catalog_s": 2.068890384049155,
+     "cpu_s": 3.815009,
+     "peak_mb": 518.703125,
+     "files": 24,
+     "size_mb": 107.21472
+    },
+    {
+     "read_s": 1.1621657270006835,
+     "create_catalog_s": 2.1849705560598522,
+     "cpu_s": 3.8850149999999997,
+     "peak_mb": 519.87109375,
+     "files": 24,
+     "size_mb": 107.21472
+    }
+   ]
+  }
+ },
+ "checks": [
+  {
+   "check": "published table: same number of sources",
+   "passed": true,
+   "detail": "946,432"
+  },
+  {
+   "check": "published table: sources pair up one to one",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "published table: positions agree",
+   "passed": true,
+   "detail": "at most 0.0e+00 arcsec"
+  },
+  {
+   "check": "published table: all other values identical",
+   "passed": true,
+   "detail": "11,357,184 values"
+  },
+  {
+   "check": "wao-data: same number of sources",
+   "passed": true,
+   "detail": "946,432"
+  },
+  {
+   "check": "wao-data: sources pair up one to one",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "wao-data: positions agree",
+   "passed": true,
+   "detail": "at most 2.2e-10 arcsec"
+  },
+  {
+   "check": "wao-data: all other values identical",
+   "passed": true,
+   "detail": "11,357,184 values"
+  },
+  {
+   "check": "wao-data: every source in the same trixel",
+   "passed": true,
+   "detail": "0 differ"
+  },
+  {
+   "check": "files: same names",
+   "passed": true,
+   "detail": "153 files"
+  },
+  {
+   "check": "files: datasets match",
+   "passed": true,
+   "detail": "17,948 datasets, 0 differ []"
+  },
+  {
+   "check": "files: every trixel sorted by Dec",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "index: same tree",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "index: same source counts",
+   "passed": true,
+   "detail": "total 946,432"
+  },
+  {
+   "check": "index: same triangle sides",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "column names and units match",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "cone search of built agrees with brute force",
+   "passed": true,
+   "detail": "1200 searches, 24,083 sources expected, 0 wrong, 1.1 ms each"
+  },
+  {
+   "check": "cone search of wao-data agrees with brute force",
+   "passed": true,
+   "detail": "1200 searches, 24,083 sources expected, 0 wrong, 1.1 ms each"
+  }
+ ]
+}
