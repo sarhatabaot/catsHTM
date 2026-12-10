@@ -11,6 +11,9 @@ are seeded there; you add your own the same way. There are three routes:
 2. **in-process** — call `register()` with a `Catalog`;
 3. **plugin** — ship a package that advertises catalogs via an entry point.
 
+To build catalog files from your own table, see
+[Create a catalog](/create-a-catalog/).
+
 ## Register a catalog in your own code
 
 ```python

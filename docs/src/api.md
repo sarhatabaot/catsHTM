@@ -35,6 +35,14 @@ Download a whole catalog (index, column map, and every trixel file) into
 `catalogs_dir`. Resumable — cached files are skipped. Returns the number of files
 present. See [Catalog data](/data/).
 
+## Creating catalogs
+
+### `create_catalog(data, name, out_dir, *, ra="ra", dec="dec", coord_units=None, column_names=None, column_units=None, htm_level="auto", overwrite=False)`
+
+Build a catalog from an Astropy `Table`, a pandas `DataFrame` or a 2-D array, in
+`out_dir/name/`. Returns that directory's `Path`. See
+[Create a catalog](/create-a-catalog/).
+
 ## Catalogs (registry)
 
 The registry (`catsHTM.registry`) is where catalog layout and columns are

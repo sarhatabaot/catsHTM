@@ -118,8 +118,6 @@ The vendored trio (stashed for reference; originals in
 
 **Non-goals (for now)**
 - Reproducing the full 1.6 TB catalog set locally.
-- A writer / catalog *builder* (upstream's `.mat`→HDF5 authoring path) unless §8
-  decides parity is wanted.
 - Proper-motion epoch propagation, variance/error columns (open, §8).
 
 ## 4. Phase 0 — get it working
@@ -224,7 +222,7 @@ Trixel addressing (easy to conflate):
    threshold silently drops valid redshifts — known trap.**
 5. **TLS off by default** (incomplete cert chain on `wao-data`). Flip if a
    better-provisioned mirror is used.
-6. **Read-path completeness.** No writer, no PM epoch propagation, no
+6. **Read-path completeness.** No PM epoch propagation, no
    variance/error columns yet (see §8).
 
 ## 8. Scope decisions (resolved) & later-stage candidates
@@ -234,8 +232,8 @@ Both former open questions are now settled (see §3):
 - **Parity — deferred.** We are *not* expanding toward the full upstream feature
   set now. The near-term product is a lean, well-tested read + xmatch core.
   **Later-stage candidates** (explicitly out of scope for this rework): the
-  catalog *builder*/writer path, `.mat` authoring, xmatch variants beyond the
-  core, and additional bundled catalogs.
+  xmatch variants beyond the core, and additional bundled catalogs. (The catalog
+  builder was on this list; it is now `create_catalog` in `catsHTM/builder.py`.)
 - **Upstream — no merge-back.** `catsHTM-py` is the sole forward line; we will not
   open PRs against `maayane/catsHTM`. Selected improvements *may* be backported by
   hand if they prove worth it.

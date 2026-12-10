@@ -5,6 +5,7 @@ The historical monolith was split into focused modules:
 * ``reader.py``   — cone search, HTM tree descent, index/trixel loading
 * ``xmatch.py``   — cross-matching (xmatch_2cats and helpers)
 * ``ztf.py``      — ZTF light-curve access
+* ``builder.py``  — building catalogs (create_catalog)
 * ``simplify.py`` — small nested-list helpers
 * ``store.py`` / ``registry.py`` — on-demand fetch + catalog registry
 
@@ -16,6 +17,7 @@ as ``catsHTM.script.<name>``, so both ``import catsHTM`` and
 from . import reader as _reader
 from . import xmatch as _xmatch
 from . import ztf as _ztf
+from .builder import create_catalog  # noqa: F401
 from .download import download_catalog  # noqa: F401
 from .reader import *  # noqa: F401,F403
 
@@ -40,5 +42,5 @@ __all__ = (
     list(_reader.__all__)
     + list(_xmatch.__all__)
     + list(_ztf.__all__)
-    + ["simplify_list", "simplify2", "simplify3", "download_catalog"]
+    + ["simplify_list", "simplify2", "simplify3", "download_catalog", "create_catalog"]
 )
