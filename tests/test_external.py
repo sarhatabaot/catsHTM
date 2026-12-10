@@ -8,6 +8,7 @@ import tracemalloc
 import warnings
 import weakref
 from collections import namedtuple
+from itertools import pairwise
 
 import h5py
 import numpy as np
@@ -72,6 +73,15 @@ def test_same_as_building_at_once(tmp_path, level, size, rows_per_batch):
     whole = create(tmp_path / "whole", table, htm_level=level)
     memory = rows_per_batch * (3 * 8 + external._SORT_BYTES) / 1e9
     parts = create(tmp_path / "parts", pieces(table, size), htm_level=level, max_memory_gb=memory)
+    assert contents(parts) == contents(whole)
+
+
+@pytest.mark.parametrize("level", ["auto", 1, 6])
+@pytest.mark.parametrize("workers", [2, 5])
+def test_same_with_several_workers(tmp_path, level, workers):
+    table = sky(3000)
+    whole = create(tmp_path / "whole", table, htm_level=level)
+    parts = create(tmp_path / "parts", pieces(table, 70), htm_level=level, workers=workers)
     assert contents(parts) == contents(whole)
 
 
@@ -208,6 +218,35 @@ def test_bad_memory_limit(tmp_path, memory):
         create(tmp_path, [sky(10)], max_memory_gb=memory)
 
 
+@pytest.mark.parametrize("workers", [0, -1, 1.5, "all", True])
+def test_bad_workers(tmp_path, workers):
+    with pytest.raises(ValueError, match="workers must be"):
+        create(tmp_path, [sky(10)], workers=workers)
+
+
+@pytest.mark.parametrize("stage", ["chunk", "sort", "write"])
+def test_failure_of_a_worker(tmp_path, monkeypatch, stage):
+    before = contents(create(tmp_path, sky(20)))
+
+    def boom(*args):
+        raise RuntimeError("no luck")
+
+    def chunks():
+        yield from pieces(sky(500), 100)
+        if stage == "chunk":
+            boom()
+
+    if stage == "sort":
+        monkeypatch.setattr(external, "_write_run", boom)
+    if stage == "write":  # in another process, so by way of what it is given
+        split = external._split
+        monkeypatch.setattr(external, "_split", lambda *a: [(0, "x"), *split(*a)])
+    with pytest.raises(RuntimeError, match="slice indices" if stage == "write" else "no luck"):
+        create(tmp_path, chunks(), workers=3, overwrite=True)
+    assert contents(tmp_path / "CAT") == before
+    assert os.listdir(tmp_path) == ["CAT"]
+
+
 @pytest.mark.parametrize("stage", ["chunk", "bad row", "write", "full disk"])
 def test_failure_leaves_the_old_catalog(tmp_path, monkeypatch, stage):
     before = contents(create(tmp_path, sky(20)))
@@ -294,3 +333,17 @@ def test_batches_respect_the_limit():
         assert 0 < rows <= 25 or stop == first + 1 == 101
         previous, covered = stop, covered + rows
     assert covered == counts.sum()
+
+
+@pytest.mark.parametrize("level", [1, 4, 7])
+@pytest.mark.parametrize("workers", [1, 2, 7, 1000])
+def test_workers_share_out_the_sky(level, workers):
+    rng = np.random.default_rng(0)
+    counts = rng.integers(0, 10, htm.leaf_count(level))
+    counts[0] = 100_000
+    parts = external._split(counts, level, 20, workers)
+    assert len(parts) <= workers
+    assert parts[0][0] == 0 and parts[-1][1] == len(counts)
+    for (_, stop), (first, _) in pairwise(parts):
+        assert stop == first
+        assert (first + htm.first_node(level)) % 100 == 0  # a new file

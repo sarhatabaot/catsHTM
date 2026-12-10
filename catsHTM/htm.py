@@ -35,7 +35,8 @@ INDEX_COLUMNS = (
 MAX_AUTO_LEVEL = 10
 _AUTO_LEVELS = range(4, MAX_AUTO_LEVEL + 1)
 _AUTO_MAX_SOURCES = 1000
-_BATCH = 100_000  # rows per vectorized step; bounds the temporary arrays
+_BATCH = 100_000  # triangles per vectorized step; bounds the temporary arrays
+_ASSIGN_BATCH = 20_000  # positions per step; small enough for the CPU cache
 
 
 def check_level(level: int) -> None:
@@ -135,24 +136,35 @@ def _pole_vectors(vertices):
     return _normalize(np.cross(ordered, ordered[:, [1, 2, 0]]))
 
 
+def middle_sides(vertices: np.ndarray) -> np.ndarray:
+    """Poles of the sides of each triangle's middle child, pointing into it,
+    ``(n, 3, 3)``. Side ``k`` is the one shared with child ``k``, a corner."""
+    middle = subdivide(vertices)[3::4]  # its corners: m12, m23, m31
+    sides = _normalize(np.cross(middle[:, [2, 0, 1]], middle))
+    inward = np.einsum("nkj,nj->nk", sides, middle.sum(axis=1)) > 0
+    return np.where(inward[..., None], sides, -sides)
+
+
 class Assigner:
     """Finds the leaf of each position, at one level. Keeps the triangles of every
-    round (200 MB at level 10), so that assigning in pieces does not rebuild them.
+    round (50 MB at level 10), so that assigning in pieces does not rebuild them.
 
-    Descends the tree one round at a time. A position's margin to a triangle is its
-    smallest dot product with the triangle's three poles (>= 0 means inside); the
-    child with the largest margin wins, the first one on a tie. So a position on a
-    shared edge, or a rounding error outside every child, still gets one leaf.
+    Descends the tree one round at a time. Only the middle one of a triangle's four
+    children need be tested: a position is in it, or else beyond one of its sides and
+    in the corner child there. Every position gets exactly one leaf, also one on an
+    edge or, by a rounding error, just outside the triangle.
     """
 
     def __init__(self, level: int):
         check_level(level)
         self.level = level
         vertices = root_vertices()
-        self._poles = [pole_vectors(vertices)]
+        self._roots = pole_vectors(vertices)
+        self._sides = []
         for _ in range(level - 1):
-            vertices = subdivide(vertices)
-            self._poles.append(pole_vectors(vertices))
+            if self._sides:
+                vertices = subdivide(vertices)
+            self._sides.append(middle_sides(vertices))
 
     def __call__(self, ra, dec) -> np.ndarray:
         """Leaf node number of each position [rad]. Every position gets exactly one."""
@@ -162,18 +174,20 @@ class Assigner:
         if not (np.isfinite(ra).all() and np.isfinite(dec).all()):
             raise ValueError("ra and dec must be finite")
 
-        xyz = unit_vectors(ra, dec)
-        index = np.zeros(len(xyz), dtype=np.int64)  # 0-based position within the round
-        for start in range(0, len(xyz), _BATCH):
-            part = slice(start, start + _BATCH)
-            points = xyz[part]
-            candidates = np.broadcast_to(np.arange(8), (len(points), 8))
-            for poles in self._poles:
-                margin = np.einsum("nkpj,nj->nkp", poles[candidates], points).min(axis=2)
-                best = margin.argmax(axis=1)
-                index[part] = candidates[np.arange(len(points)), best]
-                candidates = 4 * index[part, None] + np.arange(4)
-        return index + first_node(self.level)
+        result = np.empty(len(ra), dtype=np.int64)
+        for start in range(0, len(ra), _ASSIGN_BATCH):
+            part = slice(start, start + _ASSIGN_BATCH)
+            points = unit_vectors(ra[part], dec[part])
+            # 0-based position within the round: the root it is deepest inside, and down
+            margin = np.einsum("kpj,nj->nkp", self._roots, points).min(axis=2)
+            index = margin.argmax(axis=1)
+            rows = np.arange(len(points))
+            for sides in self._sides:
+                margin = np.einsum("nkj,nj->nk", sides[index], points)
+                side = margin.argmin(axis=1)
+                index = 4 * index + np.where(margin[rows, side] <= 0, side, 3)
+            result[part] = index
+        return result + first_node(self.level)
 
 
 def assign(ra, dec, level: int) -> np.ndarray:

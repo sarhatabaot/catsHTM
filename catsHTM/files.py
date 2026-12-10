@@ -11,6 +11,7 @@ from pathlib import Path
 
 import h5py
 import numpy as np
+from h5py import h5a, h5d, h5p, h5s, h5t
 from scipy.io import savemat
 
 from . import htm, params
@@ -18,6 +19,10 @@ from . import htm, params
 TRIXELS_PER_FILE = int(params.NcatinFile)
 INDEX_STEP = 30  # a "_Ind" entry every this many rows
 _DEC = 1
+
+_SCALAR = h5s.create(h5s.SCALAR)
+_NO_TIMES = h5p.create(h5p.DATASET_CREATE)
+_NO_TIMES.set_obj_track_times(False)  # as h5py does, so that files are reproducible
 
 
 def write_trixel(file: h5py.File, node: int, rows: np.ndarray) -> None:
@@ -29,10 +34,20 @@ def write_trixel(file: h5py.File, node: int, rows: np.ndarray) -> None:
     # reader's binary search needs at least two entries.
     sampled = np.append(np.arange(1, n_rows + 1, INDEX_STEP), n_rows)
     index = np.column_stack([sampled, rows[sampled - 1, _DEC]])
-    file.create_dataset(f"{name}_Ind", data=index.T)
-    dataset = file.create_dataset(name, data=rows.T)
-    dataset.attrs["NCOL"] = float(n_cols)
-    dataset.attrs["NROW"] = float(n_rows)
+    _create_dataset(file, f"{name}_Ind", index.T)
+    dataset = _create_dataset(file, name, rows.T)
+    for key, value in ((b"NCOL", n_cols), (b"NROW", n_rows)):
+        attribute = h5a.create(dataset, key, h5t.IEEE_F64LE, _SCALAR)
+        attribute.write(np.array(value, dtype=np.float64))
+
+
+def _create_dataset(file, name, values):
+    """``file.create_dataset``, without the overhead: it is called twice per trixel."""
+    values = np.ascontiguousarray(values, dtype="<f8")
+    space = h5s.create_simple(values.shape)
+    dataset = h5d.create(file.id, name.encode(), h5t.IEEE_F64LE, space, _NO_TIMES)
+    dataset.write(h5s.ALL, h5s.ALL, values)
+    return dataset
 
 
 class TrixelWriter:

@@ -116,7 +116,7 @@ def test_assign_edges_poles_and_corners():
 def test_assign_does_not_depend_on_batching(monkeypatch):
     ra, dec = sky(500)
     expected = htm.assign(ra, dec, 5)
-    monkeypatch.setattr(htm, "_BATCH", 7)
+    monkeypatch.setattr(htm, "_ASSIGN_BATCH", 7)
     np.testing.assert_array_equal(htm.assign(ra, dec, 5), expected)
 
 

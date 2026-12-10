@@ -19,6 +19,8 @@ table, with the same 14 columns as the MATLAB-built copy on wao-data.
 |---|---|---|---|
 | [2026-12-10]({{ site.repo }}/blob/master/benchmarks/first-2026-12-10.json), work machine | 7 | **4.4 s** (4.4–4.6) | 519 MB |
 | same | 5 | **2.1 s** (2.0–2.2) | 519 MB |
+| [2026-12-10, faster builder]({{ site.repo }}/blob/master/benchmarks/first-2026-12-10-fast.json) | 7 | **1.9 s** (1.9–1.9) | 468 MB |
+| same | 5 | **0.8 s** (0.8–0.9) | 465 MB |
 
 Level 7 is what wao-data uses, and makes a 116 MB catalog. Level 5 is the automatic
 choice, and makes a 107 MB one. The build time is that of `create_catalog` alone; reading
@@ -58,6 +60,8 @@ authors' table, with the same 12 columns as wao-data.
 |---|---|---|---|
 | [2026-12-10]({{ site.repo }}/blob/master/benchmarks/nvss-2026-12-10.json), work machine | 7 | **9.7 s** (9.7–9.8) | 616 MB |
 | same | 5 | **3.4 s** (3.3–3.4) | 616 MB |
+| [2026-12-10, faster builder]({{ site.repo }}/blob/master/benchmarks/nvss-2026-12-10-fast.json) | 7 | **4.7 s** (4.7–4.7) | 626 MB |
+| same | 5 | **1.6 s** (1.5–1.7) | 613 MB |
 
 Level 7 makes a 196 MB catalog, and level 5 a 173 MB one. Reading the table first took
 2.0 s.
@@ -87,14 +91,17 @@ A made-up survey of 100 million sources and 20 columns, built
 process limited to 4 GB of memory. 45% of the sources are crowded into small parts of the
 sky.
 
-| Run | HTM level | Build time | Catalog size |
-|---|---|---|---|
-| [2026-12-10]({{ site.repo }}/blob/master/benchmarks/large-2026-12-10.json), work machine | 8 | **7.5 minutes** | 16 GB |
+| Run | Workers | Build time |
+|---|---|---|
+| [2026-12-10]({{ site.repo }}/blob/master/benchmarks/large-2026-12-10.json), work machine | 1 | **8.1 minutes** |
+| [2026-12-10, faster builder]({{ site.repo }}/blob/master/benchmarks/large-2026-12-10-fast-1-worker.json) | 1 | **3.8 minutes** |
+| [same]({{ site.repo }}/blob/master/benchmarks/large-2026-12-10-fast-4-workers.json), limited to 4 CPUs | 4 | **1.4 minutes** |
 
-This is one build, and does not count the time to make up the data. It used nearly all of
-the 4 GB, part of which was temporary files that the system can drop from memory. All 2
-billion values were read back and matched, every source was in the right trixel, and 1,500
-cone searches found their source.
+Each is one build, at level 8, of a 16 GB catalog. The time includes about half a minute
+to make up the data. Memory use reached the 4 GB limit, part of it files that the system
+keeps in memory only while there is room. Each time, all 2 billion values were read back
+and matched, every source was in the right trixel, and 1,500 cone searches found their
+source.
 
 ## Machines
 
@@ -105,7 +112,7 @@ cone searches found their source.
 | Disk | NVMe SSD |
 | Limits | 2 CPUs, 6 GB of memory, low priority |
 | Software | Python 3.13.11, NumPy 2.5.1, h5py 3.16.0, Astropy 8.0.3, pandas 3.1.2 |
-| catsHTM-py | commits `8685588` (FIRST) and `79700c0` (NVSS), with the same builder; the 100 million used the first version that builds in pieces |
+| catsHTM-py | commits `8685588` (FIRST) and `79700c0` (NVSS), with the same builder; the other runs were just after `c650f45` |
 
 The machine was also in use for other work. A build is mostly single-threaded and used
 about 1.1 CPUs on average, so the 2-CPU limit probably made little difference.

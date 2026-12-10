@@ -67,7 +67,7 @@ catsHTM.create_catalog(table, "MYSURVEY", "./data", htm_level=8)
 ```
 
 Higher levels take longer to build. A test with a million sources across the sky
-and 20 columns took 9 seconds at level 7 and 162 seconds at level 10. See
+and 20 columns took 5 seconds at level 7 and 93 seconds at level 10. See
 [Performance](/performance/) for measurements of a real survey.
 
 ## Memory
@@ -99,7 +99,9 @@ catsHTM.create_catalog(chunks(), "MYSURVEY", "./data")
 
 - About a million rows per piece works well.
 - Every piece must have the same columns. The first one decides which columns are kept.
-- **Memory:** one piece with its working copies, plus up to `max_memory_gb` (2 by
+- **Speed:** pass `workers=4` to use four CPU cores. Reading your data is not sped up, so
+  it helps most when that is quick.
+- **Memory:** one piece with its working copies, plus another for each worker, plus up to `max_memory_gb` (2 by
   default) while writing the catalog.
 - **Disk:** while building, twice the size of the finished catalog. The temporary files
   are in a hidden folder next to the catalog, and are removed at the end. If the process
