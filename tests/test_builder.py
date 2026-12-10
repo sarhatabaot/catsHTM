@@ -10,7 +10,7 @@ import pytest
 from scipy.io import loadmat
 
 import catsHTM
-from catsHTM import builder, celestial, htm, reader
+from catsHTM import celestial, files, htm, reader
 
 NAMES, UNITS = ["RA", "Dec", "Id"], ["rad", "rad", ""]
 
@@ -27,7 +27,7 @@ def make_data(n, seed=0):
 
 
 def write(root, data, level=4, name="TEST"):
-    builder.write_catalog(root / name, name, data, NAMES, UNITS, level)
+    files.write_catalog(root / name, name, data, NAMES, UNITS, level)
     return root / name
 
 

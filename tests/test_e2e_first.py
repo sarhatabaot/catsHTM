@@ -16,7 +16,7 @@ import h5py
 import numpy as np
 import pytest
 
-from catsHTM import builder, htm, reader, registry
+from catsHTM import files, htm, reader, registry
 from catsHTM.store import TrixelStore
 
 pytestmark = pytest.mark.e2e
@@ -47,7 +47,7 @@ def catalogs(tmp_path_factory):
     rows = rows[np.random.default_rng(0).permutation(len(rows))]
     names, units = reader.load_colcell(str(original), "FIRST")
     rebuilt = tmp_path_factory.mktemp("rebuilt")
-    builder.write_catalog(rebuilt, "FIRST", rows, names, units, LEVEL)
+    files.write_catalog(rebuilt, "FIRST", rows, names, units, LEVEL)
     return original, rebuilt
 
 

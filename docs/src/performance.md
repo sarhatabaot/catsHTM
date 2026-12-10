@@ -80,6 +80,22 @@ catalogs is one of these:
 | `errPA` | holds a copy of `PA`, not its error | 283,930 |
 | all | two sources on a trixel edge, J044937-000000 and J180000-232650, are listed twice | 2 |
 
+## 100 million sources
+
+A made-up survey of 100 million sources and 20 columns, built
+[in pieces](/create-a-catalog/) of a million sources with the
+process limited to 4 GB of memory. 45% of the sources are crowded into small parts of the
+sky.
+
+| Run | HTM level | Build time | Catalog size |
+|---|---|---|---|
+| [2026-12-10]({{ site.repo }}/blob/master/benchmarks/large-2026-12-10.json), work machine | 8 | **7.5 minutes** | 16 GB |
+
+This is one build, and does not count the time to make up the data. It used nearly all of
+the 4 GB, part of which was temporary files that the system can drop from memory. All 2
+billion values were read back and matched, every source was in the right trixel, and 1,500
+cone searches found their source.
+
 ## Machines
 
 | | Work machine |
@@ -89,7 +105,7 @@ catalogs is one of these:
 | Disk | NVMe SSD |
 | Limits | 2 CPUs, 6 GB of memory, low priority |
 | Software | Python 3.13.11, NumPy 2.5.1, h5py 3.16.0, Astropy 8.0.3, pandas 3.1.2 |
-| catsHTM-py | commits `8685588` (FIRST) and `79700c0` (NVSS); the builder is the same in both |
+| catsHTM-py | commits `8685588` (FIRST) and `79700c0` (NVSS), with the same builder; the 100 million used the first version that builds in pieces |
 
 The machine was also in use for other work. A build is mostly single-threaded and used
 about 1.1 CPUs on average, so the 2-CPU limit probably made little difference.
@@ -101,10 +117,11 @@ From a clone of the [repository]({{ site.repo }}):
 ```sh
 uv run --frozen scripts/baseline.py first
 uv run --frozen scripts/baseline.py nvss
+uv run --frozen scripts/large_build.py    # needs 40 GB of disk
 ```
 
-The first run downloads about 200 MB for each catalog; after that, both take a minute or
-two. Each reports an error if any check fails, and saves every measurement in
+The first run downloads about 200 MB for each survey; after that, the first two take a
+minute or two each. Every script reports an error if any check fails, and saves every measurement in
 `data/<catalog>/baseline.json`. Use `--cpus` and `--runs` to change the CPU limit and the
 number of builds.
 

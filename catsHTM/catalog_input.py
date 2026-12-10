@@ -7,8 +7,9 @@ with the input is caught here, before any file is written.
 
 from __future__ import annotations
 
+import os
 import warnings
-from collections.abc import Mapping, Sequence
+from collections.abc import Iterable, Iterator, Mapping, Sequence
 from typing import NamedTuple
 
 import numpy as np
@@ -18,6 +19,7 @@ _UNITS = {
     **dict.fromkeys(("deg", "degree", "degrees"), "deg"),
     **dict.fromkeys(("rad", "radian", "radians"), "rad"),
 }
+_PACKAGE = os.path.dirname(__file__) + os.sep
 # Above pi/2 only by the rounding of a float32.
 _DEC_TOLERANCE = 1e-6
 
@@ -34,11 +36,75 @@ class Sources(NamedTuple):
     data: np.ndarray
     names: list[str]
     units: list[str]
+    dropped: list[str]  # names of the columns left out
 
 
-def clean(data, ra, dec, coord_units=None, column_names=None, column_units=None) -> Sources:
+def is_table(data) -> bool:
+    return (
+        hasattr(data, "colnames")  # Astropy Table / QTable
+        or (hasattr(data, "columns") and hasattr(data, "iloc"))  # pandas DataFrame
+        or isinstance(data, np.ndarray)
+    )
+
+
+def is_chunks(data) -> bool:
+    """Whether ``data`` is a sequence of tables rather than one table."""
+    if is_table(data) or isinstance(data, (str, bytes, Mapping)):
+        return False
+    return isinstance(data, Iterable)
+
+
+def clean_chunks(chunks, *args) -> Iterator[Sources]:
+    """``clean`` each table in turn. They must agree on their columns; the first one
+    decides which are kept. Tables with no rows are skipped."""
+    seen: set[str] = set()  # warnings already given
+    first = None
+    number = 0  # not enumerate(), which would keep the previous chunk in memory
+    for chunk in chunks:
+        number += 1
+        if is_table(chunk) and len(chunk) == 0:
+            continue
+        try:
+            sources = clean(chunk, *args, seen=seen)
+            if first is None:
+                first = sources._replace(data=None)
+            else:
+                sources = _conform(sources, first)
+        except (ValueError, TypeError) as error:
+            kind = TypeError if isinstance(error, TypeError) else ValueError
+            raise kind(f"chunk {number}: {error}") from error
+        del chunk  # or it stays in memory while the next one is made
+        yield sources
+        del sources
+    if first is None:
+        raise ValueError("the table has no rows")
+
+
+def _conform(sources, first) -> Sources:
+    """Give a chunk the columns of the first chunk, in its order."""
+    if sources.names == first.names and sources.units == first.units:
+        return sources
+    if set(sources.names + sources.dropped) != set(first.names + first.dropped):
+        raise ValueError(
+            f"its columns ({', '.join(sources.names + sources.dropped)}) differ from "
+            f"the first chunk's ({', '.join(first.names + first.dropped)})"
+        )
+    text = [name for name in first.names if name not in sources.names]
+    if text:
+        raise ValueError(f"not numeric, but numeric in the first chunk: {', '.join(text)}")
+    order = [sources.names.index(name) for name in first.names]
+    if [sources.units[i] for i in order] != first.units or order[:2] != [0, 1]:
+        raise ValueError("its units or coordinate columns differ from the first chunk's")
+    return first._replace(data=sources.data[:, order])
+
+
+def clean(
+    data, ra, dec, coord_units=None, column_names=None, column_units=None, *, seen=None
+) -> Sources:
     """Validate and convert a table. Raises ``ValueError`` / ``TypeError`` if it cannot
-    make a usable catalog, and warns about anything it has to drop or round."""
+    make a usable catalog, and warns about anything it has to drop or round, except
+    the warnings in the set ``seen``, to which it adds."""
+    seen = set() if seen is None else seen
     columns = _read_columns(data, column_names)
     _check_names([column.name for column in columns])
     columns = _apply_units(columns, column_units)
@@ -68,24 +134,27 @@ def clean(data, ra, dec, coord_units=None, column_names=None, column_units=None)
 
     # Only now, so that input which is refused does not also warn.
     if dropped:
-        _warn(f"dropped columns that do not hold one number per row: {', '.join(dropped)}")
+        _warn(f"dropped columns that do not hold one number per row: {', '.join(dropped)}", seen)
     rounded = [columns[i].name for i in order if _loses_digits(columns[i].values)]
     if rounded:
         _warn(
             "integers above 2**53 are not stored exactly, because catalogs hold float64: "
-            + ", ".join(rounded)
+            + ", ".join(rounded),
+            seen,
         )
     single = [columns[i].name for i in (i_ra, i_dec) if _is_low_precision(columns[i].values)]
     if single:
-        _warn(f"coordinates stored as float32 or less lose precision: {', '.join(single)}")
+        _warn(f"coordinates stored as float32 or less lose precision: {', '.join(single)}", seen)
 
     units = ["rad", "rad", *(columns[i].unit for i in others)]
-    return Sources(matrix, [columns[i].name for i in order], units)
+    return Sources(matrix, [columns[i].name for i in order], units, dropped)
 
 
-def _warn(message):
-    # frames: _warn, clean, create_catalog, the caller
-    warnings.warn(f"catsHTM: {message}", stacklevel=4)
+def _warn(message, seen):
+    if message not in seen:
+        seen.add(message)
+        # shown at the line of the user's code that called this package
+        warnings.warn(f"catsHTM: {message}", skip_file_prefixes=(_PACKAGE,), stacklevel=2)
 
 
 def _read_columns(data, column_names) -> list[Column]:

@@ -72,8 +72,39 @@ and 20 columns took 9 seconds at level 7 and 162 seconds at level 10. See
 
 ## Memory
 
-The whole table is held in memory, plus up to two float64 copies of it, at 8 bytes
+A single table is held in memory, plus up to two float64 copies of it, at 8 bytes
 per value. A million rows of 20 columns is 160 MB, and peaked at about 500 MB.
+
+### Tables larger than memory
+
+Pass the table in pieces: a list of tables, or better, something that reads them one at a
+time. All the other arguments stay the same.
+
+```python
+import pandas as pd
+
+with pd.read_csv("huge.csv", chunksize=1_000_000) as chunks:
+    catsHTM.create_catalog(chunks, "MYSURVEY", "./data", coord_units="deg")
+```
+
+For other sources, write a generator. This one reads a list of FITS files:
+
+```python
+def chunks():
+    for path in paths:
+        yield Table.read(path)
+
+catsHTM.create_catalog(chunks(), "MYSURVEY", "./data")
+```
+
+- About a million rows per piece works well.
+- Every piece must have the same columns. The first one decides which columns are kept.
+- **Memory:** one piece with its working copies, plus up to `max_memory_gb` (2 by
+  default) while writing the catalog.
+- **Disk:** while building, twice the size of the finished catalog. The temporary files
+  are in a hidden folder next to the catalog, and are removed at the end. If the process
+  is killed, delete that folder yourself.
+- A build that fails has to start over.
 
 ## Replacing a catalog
 
