@@ -12,24 +12,27 @@ from pathlib import Path
 import pytest
 
 import catsHTM
-from catsHTM import registry, store
+from catsHTM import locations, registry, store
 
 
 @pytest.fixture(autouse=True)
 def _clear_index_cache():
     """``script.py`` caches loaded index files in a module-level dict keyed by
     ``<cat>_HTM``; the registry and store warn once per unknown name / TLS-off,
-    and the store remembers the indexes it has compared with the mirror.
+    and the store remembers the indexes it has compared with the mirror. A test
+    may call set_locations().
     Clear all of them around every test so fixtures stay isolated."""
     catsHTM.clear_index_cache()
     registry._warned_unknown.clear()
     store._warned_tls = False
     store._compared.clear()
+    locations.set_locations([])
     yield
     catsHTM.clear_index_cache()
     registry._warned_unknown.clear()
     store._warned_tls = False
     store._compared.clear()
+    locations.set_locations([])
 
 
 class _QuietHandler(http.server.SimpleHTTPRequestHandler):

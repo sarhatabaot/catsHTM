@@ -17,7 +17,7 @@ from pathlib import Path
 import numpy as np
 import tqdm
 
-from . import class_HDF5, registry, store
+from . import class_HDF5, locations, registry
 
 
 def _trixel_file_ids(source_counts, ncat_in_file: int) -> list[int]:
@@ -32,7 +32,7 @@ def _trixel_file_ids(source_counts, ncat_in_file: int) -> list[int]:
 
 def download_catalog(
     name: str,
-    catalogs_dir: str = "./data",
+    catalogs_dir: str | None = None,
     *,
     mirror_root: str | None = None,
     verify_tls: bool = True,
@@ -47,14 +47,27 @@ def download_catalog(
     files are skipped, so re-running resumes an interrupted download. If some files
     can't be downloaded, the rest are, and then a ``RuntimeError`` is raised.
 
+    ``catalogs_dir`` defaults to the download folder of the first of the
+    ``set_locations()`` that has the catalog or, if none were set, to ``./data``.
+
     ``mirror_root`` defaults to the built-in mirror. ``verify_tls=False`` skips the
     check of the mirror's TLS certificate.
     """
     cat = registry.get(name)
-    mirror = store.DEFAULT_MIRROR_ROOT if mirror_root is None else mirror_root
-    trixel_store = store.TrixelStore.from_catalog(
-        cat, catalogs_dir, mirror, verify_tls=verify_tls, attempts=attempts
+    catalogs_dir, trixel_store = locations.resolve(
+        name,
+        catalogs_dir,
+        fetch=True,
+        mirror_root=mirror_root,
+        verify_tls=verify_tls,
+        attempts=attempts,
     )
+    if trixel_store is None:
+        raise ValueError(
+            f"catsHTM: searches use the {name} in {Path(catalogs_dir) / cat.directory}, which is "
+            "one of your locations, so there is nothing to download. To download another copy, "
+            "pass catalogs_dir."
+        )
 
     fetched = 0
     # Index is required (it tells which files there are); the .mat is best-effort.

@@ -6,19 +6,19 @@ lede: The public surface of catsHTM-py. Everything below is available on `import
 
 ## Search
 
-### `cone_search(CatName, RA, Dec, Radius, catalogs_dir="./data", ...)`
+### `cone_search(CatName, RA, Dec, Radius, catalogs_dir=None, ...)`
 
 Sources inside a circle on the sky. `RA`/`Dec` in radians, `Radius` in arcsec.
 Returns `(cat, colcell, colunits)`. `NcatinFile` and the column map are resolved
 from the [registry](/add-a-catalog/) when not given. See
 [Cone search](/cone-search/).
 
-### `xmatch_2cats(Catname1, Catname2, Search_radius=2, catalogs_dir="./data", ...)`
+### `xmatch_2cats(Catname1, Catname2, Search_radius=2, catalogs_dir=None, ...)`
 
 For each source in catalog 1, find the nearest source in catalog 2 within
 `Search_radius` arcsec. See [Cross-match](/crossmatch/).
 
-### `sources_match(CatName, Cat, SearchRadius_arcs=2, catalog_dir="./data")`
+### `sources_match(CatName, Cat, SearchRadius_arcs=2, catalog_dir=None)`
 
 Match an in-memory array of positions against a catalog.
 
@@ -27,9 +27,25 @@ Match an in-memory array of positions against a catalog.
 Lower-level HTM tree descent used by `cone_search` — return the leaf trixels that
 intersect a cone.
 
+## Catalog locations
+
+Without a `catalogs_dir`, functions use these locations, or `./data` if none are set.
+See [Catalog locations](/locations/).
+
+### `set_locations(locations, *, cache_dir="~/.cache/catsHTM")`
+
+Set the folders and download servers to look for catalogs in, in order of preference,
+for the rest of the session. An empty list undoes it. Files from servers are downloaded
+to `cache_dir`.
+
+### `locate(name, *, verify_tls=True)`
+
+Which copy of a catalog searches use. Returns an object with the `directory` its files
+are in, and the `url` they are downloaded from (`None` if it is in one of your folders).
+
 ## Downloading data
 
-### `download_catalog(name, catalogs_dir="./data", *, mirror_root=None, verify_tls=True, attempts=6, progress=True)`
+### `download_catalog(name, catalogs_dir=None, *, mirror_root=None, verify_tls=True, attempts=6, progress=True)`
 
 Download a whole catalog (index, column map, and every trixel file) into
 `catalogs_dir`. Resumable — cached files are skipped. Returns the number of files

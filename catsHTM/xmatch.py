@@ -10,7 +10,7 @@ import time
 import numpy as np
 import tqdm
 
-from . import celestial, registry, store
+from . import celestial, locations
 from .reader import (
     Number_of_trixels,
     cone_search,
@@ -27,7 +27,7 @@ from .simplify import simplify3
 __all__ = ["xmatch_2cats", "match_cats", "sources_match", "Example_QueryAllFun"]
 
 
-def sources_match(CatName, Cat, SearchRadius_arcs=2, catalog_dir="./data"):
+def sources_match(CatName, Cat, SearchRadius_arcs=2, catalog_dir=None):
     """Description: .
     Input  : - Catalog name (e.g., 'GAIADR1').
             -
@@ -217,7 +217,7 @@ def xmatch_2cats(
     Search_radius=2,
     QueryAllFun=None,
     QueryAllFunPar=None,
-    catalogs_dir="./data",
+    catalogs_dir=None,
     Verbose=False,
     save_results=False,
     save_in_one_file=True,
@@ -243,7 +243,7 @@ def xmatch_2cats(
                     cross matching entries in catalog_2 were found), and then come the columns of catalog2
                     -save_in_two_files: if True the results will be saved in two separate files. One has the entries of catalog_1 having at least one counterpart in catalog2
                     and the second is the entries of catalog 2 for the closest counterparts of catalog_2
-                    -catalogs_dir: the directory where the HDF5 catalogs are stored
+                    -catalogs_dir: the directory where the HDF5 catalogs are stored. Default is, for each catalog, the first of the set_locations() that has it or, if none were set, "./data".
             Output : if save_results=True, the cross-matching pieces of catalog_1 and catalog_2 are stored in the output directory given as the "output" key.
             example: catsHTM.xmatch_2cats('FIRST','NVSS',Verbose=False,save_in_one_file=True,save_results=True,save_in_separate_files=True)
             By : Maayane Soumagnac (original Matlab function by Eran Ofek)            August 2018
@@ -260,17 +260,11 @@ def xmatch_2cats(
     CatDir2 = get_CatDir(Catname2)  # le catalog 1 sous forme de numpy array
     ##if Verbose==True:
 
-    # Phase 2: optional on-demand fetch of both catalogs' index, .mat and trixel
-    # files from the mirror into catalogs_dir. Off by default (local files only).
-    store1 = store2 = None
-    if fetch:
-        _mirror = store.DEFAULT_MIRROR_ROOT if mirror_root is None else mirror_root
-        store1 = store.TrixelStore.from_catalog(
-            registry.get(Catname1), catalogs_dir, _mirror, verify_tls=verify_tls
-        )
-        store2 = store.TrixelStore.from_catalog(
-            registry.get(Catname2), catalogs_dir, _mirror, verify_tls=verify_tls
-        )
+    # With a store, a catalog's index, .mat and trixel files are downloaded as needed.
+    # Without one, only local files are used.
+    download = {"fetch": fetch, "mirror_root": mirror_root, "verify_tls": verify_tls}
+    catalogs_dir1, store1 = locations.resolve(Catname1, catalogs_dir, **download)
+    catalogs_dir2, store2 = locations.resolve(Catname2, catalogs_dir, **download)
 
     IndexFileName1 = get_index_filename(Catname1)[
         0
@@ -280,7 +274,7 @@ def xmatch_2cats(
     ]  # name of the data set containing the index filename content
     if store1 is not None:
         store1.ensure(IndexFileName1)
-    HTM1 = load_HTM_ind(IndexFileName1, IndexVarName1, catalogs_dir=catalogs_dir, CatDir=CatDir1)[
+    HTM1 = load_HTM_ind(IndexFileName1, IndexVarName1, catalogs_dir=catalogs_dir1, CatDir=CatDir1)[
         0
     ]  # content of the catalog index file into a dictionnary
 
@@ -292,13 +286,15 @@ def xmatch_2cats(
     ]  # name of the data set containing the index filename content
     if store2 is not None:
         store2.ensure(IndexFileName2)
-    HTM2 = load_HTM_ind(IndexFileName2, IndexVarName2, catalogs_dir=catalogs_dir, CatDir=CatDir2)[0]
+    HTM2 = load_HTM_ind(IndexFileName2, IndexVarName2, catalogs_dir=catalogs_dir2, CatDir=CatDir2)[
+        0
+    ]
 
     N_trixels_1 = Number_of_trixels(
-        Catname1, catalogs_dir=catalogs_dir, CatDir=CatDir1
+        Catname1, catalogs_dir=catalogs_dir1, CatDir=CatDir1
     )  # number of trixels in catalog 1
     N_trixels_2 = Number_of_trixels(
-        Catname2, catalogs_dir=catalogs_dir, CatDir=CatDir2
+        Catname2, catalogs_dir=catalogs_dir2, CatDir=CatDir2
     )  # number of trixels in catalog 2
     # if Verbose==True:
     print(f"Catalog_1 is {Catname1} ({N_trixels_1} trixels)")
@@ -343,13 +339,13 @@ def xmatch_2cats(
         store2.ensure(
             Catname2 + "_htmColCell.mat", required=False
         )  # xmatch builds headers from the .mat
-    ColCell2 = load_colcell(catalogs_dir + "/" + CatDir2, Catname2)[0]
-    ColUnits2 = load_colcell(catalogs_dir + "/" + CatDir2, Catname2)[1]
+    ColCell2 = load_colcell(catalogs_dir2 + "/" + CatDir2, Catname2)[0]
+    ColUnits2 = load_colcell(catalogs_dir2 + "/" + CatDir2, Catname2)[1]
 
     if store1 is not None:
         store1.ensure(Catname1 + "_htmColCell.mat", required=False)
-    ColCell1 = load_colcell(catalogs_dir + "/" + CatDir1, Catname1)[0]
-    ColUnits1 = load_colcell(catalogs_dir + "/" + CatDir1, Catname1)[1]
+    ColCell1 = load_colcell(catalogs_dir1 + "/" + CatDir1, Catname1)[0]
+    ColUnits1 = load_colcell(catalogs_dir1 + "/" + CatDir1, Catname1)[1]
     np.shape(ColCell1)[0]
     if Verbose:
         print(f"{CatDir1} has the following fields {ColCell1}")
@@ -422,7 +418,7 @@ def xmatch_2cats(
                 Catname1,
                 index_cat1,
                 num=100,
-                catalogs_dir=catalogs_dir,
+                catalogs_dir=catalogs_dir1,
                 Verbose=Verbose,
                 store=store1,
                 required=True,
@@ -462,7 +458,7 @@ def xmatch_2cats(
                     [Cat2, Ind2] = load_trix_by_ind(
                         Catname2,
                         ID2w[s],
-                        catalogs_dir=catalogs_dir,
+                        catalogs_dir=catalogs_dir2,
                         Verbose=Verbose,
                         store=store2,
                         required=True,
@@ -478,7 +474,7 @@ def xmatch_2cats(
                     [Cat2tmp, Ind2] = load_trix_by_ind(
                         Catname2,
                         ID2w[s],
-                        catalogs_dir=catalogs_dir,
+                        catalogs_dir=catalogs_dir2,
                         Verbose=Verbose,
                         store=store2,
                         required=True,

@@ -18,7 +18,8 @@ catsHTM.xmatch_2cats(
 
 `xmatch_2cats` walks the trixels of the first catalog and, for each of its
 sources, searches the second catalog within `Search_radius` for the nearest
-counterpart. Both catalogs must be present under `catalogs_dir`.
+counterpart. Both catalogs must be present under `catalogs_dir`, or come from your
+[catalog locations](/locations/), which can be a different one for each.
 
 ## Key arguments
 
@@ -26,7 +27,7 @@ counterpart. Both catalogs must be present under `catalogs_dir`.
 |---|---|
 | `Catname1`, `Catname2` | the two catalog names |
 | `Search_radius` | match radius, in arcsec (default 2) |
-| `catalogs_dir` | directory holding the downloaded HDF5/HTM files |
+| `catalogs_dir` | directory holding the HDF5/HTM files (default: your [catalog locations](/locations/), or `./data`) |
 | `save_results` | write the matched catalogs to disk |
 | `QueryAllFun` | optional callback run on the matched rows (see below) |
 

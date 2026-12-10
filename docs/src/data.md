@@ -8,6 +8,9 @@ The full catsHTM catalog set is large (~1.6 TB for everything), so you never nee
 all of it — only the index and the few trixel files covering the positions you
 query.
 
+If you use several folders or servers, list them once: see
+[Catalog locations](/locations/).
+
 ## Option A — on-demand fetch (recommended for a few positions)
 
 Pass `fetch=True` to `cone_search`. It downloads just the catalog index and the
