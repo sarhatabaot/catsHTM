@@ -1,0 +1,265 @@
+{
+ "catalog": "NVSS",
+ "machine": {
+  "date": "2026-12-10",
+  "cpu": "Intel(R) Core(TM) Ultra 7 155H",
+  "threads": 22,
+  "memory_gb": 47,
+  "limit": "2 CPUs, 6 GB, nice 10",
+  "load_average": 2.89453125,
+  "commit": "79700c0",
+  "python": "3.13.11",
+  "numpy": "2.5.1",
+  "h5py": "3.16.0",
+  "astropy": "8.0.3",
+  "pandas": "3.1.2"
+ },
+ "builds": {
+  "7": {
+   "median": {
+    "read_s": 1.9626455280231312,
+    "create_catalog_s": 9.741079892031848,
+    "cpu_s": 12.30518,
+    "peak_mb": 615.578125,
+    "files": 294,
+    "size_mb": 196.441016
+   },
+   "runs": [
+    {
+     "read_s": 1.9571131418924779,
+     "create_catalog_s": 9.740360085037537,
+     "cpu_s": 12.275500000000001,
+     "peak_mb": 615.578125,
+     "files": 294,
+     "size_mb": 196.441016
+    },
+    {
+     "read_s": 1.973112321109511,
+     "create_catalog_s": 9.831182357971556,
+     "cpu_s": 12.404167999999999,
+     "peak_mb": 615.44921875,
+     "files": 294,
+     "size_mb": 196.441016
+    },
+    {
+     "read_s": 1.9646621020510793,
+     "create_catalog_s": 9.741079892031848,
+     "cpu_s": 12.30518,
+     "peak_mb": 615.765625,
+     "files": 294,
+     "size_mb": 196.441016
+    },
+    {
+     "read_s": 1.9282882260158658,
+     "create_catalog_s": 9.653294800082222,
+     "cpu_s": 12.181446000000001,
+     "peak_mb": 615.8515625,
+     "files": 294,
+     "size_mb": 196.441016
+    },
+    {
+     "read_s": 1.9626455280231312,
+     "create_catalog_s": 9.79551275994163,
+     "cpu_s": 12.353521,
+     "peak_mb": 615.44921875,
+     "files": 294,
+     "size_mb": 196.441016
+    }
+   ]
+  },
+  "auto": {
+   "median": {
+    "read_s": 1.9251811440335587,
+    "create_catalog_s": 3.3483826930169016,
+    "cpu_s": 5.87256,
+    "peak_mb": 615.76953125,
+    "files": 24,
+    "size_mb": 172.801304
+   },
+   "runs": [
+    {
+     "read_s": 1.9721353340428323,
+     "create_catalog_s": 3.3483826930169016,
+     "cpu_s": 5.914432,
+     "peak_mb": 615.9765625,
+     "files": 24,
+     "size_mb": 172.801304
+    },
+    {
+     "read_s": 1.9024313309928402,
+     "create_catalog_s": 3.3790907319635153,
+     "cpu_s": 5.87256,
+     "peak_mb": 615.828125,
+     "files": 24,
+     "size_mb": 172.801304
+    },
+    {
+     "read_s": 1.9240940070012584,
+     "create_catalog_s": 3.3098841219907627,
+     "cpu_s": 5.824197,
+     "peak_mb": 615.76953125,
+     "files": 24,
+     "size_mb": 172.801304
+    },
+    {
+     "read_s": 1.9251811440335587,
+     "create_catalog_s": 3.3011864179279655,
+     "cpu_s": 5.832385,
+     "peak_mb": 615.11328125,
+     "files": 24,
+     "size_mb": 172.801304
+    },
+    {
+     "read_s": 1.9661258240230381,
+     "create_catalog_s": 3.359008719911799,
+     "cpu_s": 5.938035,
+     "peak_mb": 615.58203125,
+     "files": 24,
+     "size_mb": 172.801304
+    }
+   ]
+  }
+ },
+ "checks": [
+  {
+   "check": "published table: same number of sources",
+   "passed": true,
+   "detail": "1,773,484"
+  },
+  {
+   "check": "published table: sources pair up one to one",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "published table: positions agree",
+   "passed": true,
+   "detail": "at most 0.0e+00 arcsec"
+  },
+  {
+   "check": "published table: all other values identical",
+   "passed": true,
+   "detail": "17,734,840 values"
+  },
+  {
+   "check": "wao-data: known duplicates are there",
+   "passed": true,
+   "detail": "2"
+  },
+  {
+   "check": "wao-data: same number of sources",
+   "passed": true,
+   "detail": "1,773,484"
+  },
+  {
+   "check": "wao-data: sources pair up one to one",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "wao-data: positions agree",
+   "passed": true,
+   "detail": "at most 5.7e-10 arcsec"
+  },
+  {
+   "check": "wao-data: every source in the same trixel",
+   "passed": true,
+   "detail": "0 differ"
+  },
+  {
+   "check": "wao-data: errRA identical",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "wao-data: errDec identical",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "wao-data: errMajorAxis identical",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "wao-data: errMinorAxis identical",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "wao-data: Flux identical, or missing its leading digits",
+   "passed": true,
+   "detail": "61 cut short"
+  },
+  {
+   "check": "wao-data: errFlux identical, or missing its leading digits",
+   "passed": true,
+   "detail": "6 cut short"
+  },
+  {
+   "check": "wao-data: MajorAxis identical, or missing its leading digits",
+   "passed": true,
+   "detail": "22,756 cut short"
+  },
+  {
+   "check": "wao-data: MinorAxis identical, or missing its leading digits",
+   "passed": true,
+   "detail": "3,546 cut short"
+  },
+  {
+   "check": "wao-data: PA identical, or missing its decimals",
+   "passed": true,
+   "detail": "255,338 cut short"
+  },
+  {
+   "check": "wao-data: errPA is a copy of its PA",
+   "passed": true,
+   "detail": "283,930 wrong"
+  },
+  {
+   "check": "files: same names",
+   "passed": true,
+   "detail": "294 files"
+  },
+  {
+   "check": "files: datasets match",
+   "passed": true,
+   "detail": "54,274 datasets, 0 differ []"
+  },
+  {
+   "check": "files: every trixel sorted by Dec",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "index: same tree",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "index: same source counts",
+   "passed": true,
+   "detail": "total 1,773,484"
+  },
+  {
+   "check": "index: same triangle sides",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "column names and units match",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "cone search of built agrees with brute force",
+   "passed": true,
+   "detail": "1212 searches, 17,688 sources expected, 0 wrong, 1.1 ms each"
+  },
+  {
+   "check": "cone search of wao-data agrees with brute force",
+   "passed": true,
+   "detail": "1206 searches, 17,492 sources expected, 0 wrong, 1.1 ms each"
+  }
+ ]
+}
