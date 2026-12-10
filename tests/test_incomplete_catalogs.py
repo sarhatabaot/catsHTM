@@ -62,7 +62,7 @@ def _data_files(folder):
 
 
 def _contents(folder):
-    return {p.name: p.read_bytes() for p in folder.rglob("*")}
+    return {p.name: p.read_bytes() for p in folder.rglob("INC*") if p.is_file()}
 
 
 # --- missing files -----------------------------------------------------------
@@ -135,7 +135,8 @@ def test_download_catalog_asks_only_for_files_that_exist(serve_dir, tmp_path, mo
         "_download",
         lambda self, url, tmp: (asked.append(url), download(self, url, tmp))[1],
     )
-    assert _download(base, tmp_path / "cache") == len(asked)
+    n_files = _download(base, tmp_path / "cache")
+    assert n_files == len([url for url in asked if "checksum" not in url])
     assert _contents(tmp_path / "cache" / "INCA") == _contents(root / "INCA")
 
 

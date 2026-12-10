@@ -53,6 +53,9 @@ are missing from it. First it checks that it is the same catalog as the mirror's
 comparing their index files. If it isn't, for example because you built it yourself, you
 get an error, and nothing is added to it.
 
+It also checks that the files you downloaded earlier haven't changed on the mirror since:
+see [Catalog locations](/locations/).
+
 ## Option B — pre-download a subset
 
 If you prefer to stage files yourself (offline use, a shared volume, a cluster),

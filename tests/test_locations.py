@@ -70,7 +70,7 @@ def _value(name, i=0, **kwargs):
 
 
 def _contents(folder):
-    return {p.relative_to(folder): p.read_bytes() for p in folder.rglob("*") if p.is_file()}
+    return {p.relative_to(folder): p.read_bytes() for p in folder.rglob("LOC*") if p.is_file()}
 
 
 # --- which copy ----------------------------------------------------------------

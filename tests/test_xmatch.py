@@ -93,7 +93,7 @@ def test_xmatch_2cats_fetches_both_catalogs(serve_dir, tmp_path):
                 verify_tls=True,
             )
         for name in ("CATA", "CATB"):
-            got = sorted(p.name for p in (cache / name).iterdir())
+            got = sorted(p.name for p in (cache / name).glob(f"{name}*"))
             assert got == [f"{name}_htm.hdf5", f"{name}_htmColCell.mat", f"{name}_htm_000000.hdf5"]
     finally:
         registry._REGISTRY.pop("CATA", None)

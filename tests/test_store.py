@@ -150,7 +150,7 @@ def test_cone_search_fetch_downloads_only_what_is_needed(serve_dir, tmp_path):
         assert cat[0, 5] == pytest.approx(42.0)
         assert colcell[5] == "val"
         # only the index + the single covering trixel were fetched
-        got = sorted(p.name for p in (cache / "REMOTE").iterdir())
+        got = sorted(p.name for p in (cache / "REMOTE").glob("REMOTE*"))
         assert got == ["REMOTE_htm.hdf5", "REMOTE_htm_000000.hdf5"]
     finally:
         registry._REGISTRY.pop("REMOTE", None)

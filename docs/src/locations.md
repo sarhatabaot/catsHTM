@@ -53,6 +53,25 @@ catsHTM.set_locations(
 )
 ```
 
+### When a catalog changes on the server
+
+Every downloaded file is logged with its checksum, in `.catshtm-downloads.jsonl` beside
+it. The first time a session downloads more of a catalog, catsHTM checks whether the
+files you already have are still the server's. If not, you get an error instead of a mix
+of old and new files. To get the new version, delete the old one:
+
+```python
+catsHTM.clear_downloads("GAIADR2")
+```
+
+This deletes only files that catsHTM downloaded, not your own catalogs. Searches that
+need no download don't check, so they work offline on the version you have.
+
+The check uses the lists of checksums that wao-data publishes. For a server without such
+lists, only a change to the catalog's index file is noticed. Files downloaded by catsHTM
+0.4.1 or earlier are not logged: for those, too, only a change to the index file is
+noticed, and `clear_downloads` doesn't delete them.
+
 ## Using one folder
 
 Passing `catalogs_dir` overrides the list for that call:
