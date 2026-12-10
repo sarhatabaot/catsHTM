@@ -12,21 +12,22 @@ on-demand fetch unless you genuinely need the whole catalog.
 
 from __future__ import annotations
 
+from pathlib import Path
+
+import numpy as np
 import tqdm
 
-from . import reader, registry, store
+from . import class_HDF5, registry, store
 
 
-def _trixel_file_ids(n_trixels: int, ncat_in_file: int) -> range:
-    """File ids for a catalog with ``n_trixels`` trixels grouped ``ncat_in_file``
-    per file: ``0, ncat, 2*ncat, …`` up to the file holding the last trixel.
+def _trixel_file_ids(source_counts, ncat_in_file: int) -> list[int]:
+    """Ids of the files of a catalog, given the number of sources in each trixel.
 
-    Trixel dataset ids run ``1..n_trixels`` and a dataset lives in file
-    ``floor(id / ncat) * ncat``, so the distinct file ids are the multiples of
-    ``ncat`` from 0 up to ``floor(n_trixels / ncat) * ncat``.
+    Trixel ``id``, counting from 1, lives in file ``floor(id / ncat) * ncat``. Trixels
+    without sources, whose count is 0 or NaN, aren't stored.
     """
-    last_file = (int(n_trixels) // ncat_in_file) * ncat_in_file
-    return range(0, last_file + 1, ncat_in_file)
+    ids = np.flatnonzero(np.asarray(source_counts) > 0) + 1
+    return np.unique(ids // ncat_in_file * ncat_in_file).tolist()
 
 
 def download_catalog(
@@ -43,7 +44,8 @@ def download_catalog(
     Resolves ``name`` through the registry, then fetches its index, its ``.mat``
     column map (if the mirror has one), and every trixel file. Returns the number
     of files now present locally (downloaded or already cached). Already-cached
-    files are skipped, so re-running resumes an interrupted download.
+    files are skipped, so re-running resumes an interrupted download. If some files
+    can't be downloaded, the rest are, and then a ``RuntimeError`` is raised.
 
     ``mirror_root`` defaults to the built-in mirror. ``verify_tls=False`` skips the
     check of the mirror's TLS certificate.
@@ -55,20 +57,33 @@ def download_catalog(
     )
 
     fetched = 0
-    # Index is required (we need it to count the trixels); the .mat is best-effort.
-    if trixel_store.ensure(cat.index_file_template % name) is not None:
+    # Index is required (it tells which files there are); the .mat is best-effort.
+    index_file = cat.index_file_template % name
+    if trixel_store.ensure(index_file) is not None:
         fetched += 1
     if trixel_store.ensure(cat.colcell_template % name, required=False) is not None:
         fetched += 1
 
-    n_trixels = reader.Number_of_trixels(name, catalogs_dir=catalogs_dir, CatDir=cat.directory)
-    file_ids = _trixel_file_ids(n_trixels, cat.ncat_in_file)
+    path = Path(catalogs_dir) / cat.directory / index_file
+    index = class_HDF5.HDF5(str(path)).load(f"{name}_HTM", numpy_array=True)
+    file_ids = _trixel_file_ids(index[12], cat.ncat_in_file)
 
     iterator = (
         tqdm.tqdm(file_ids, desc=f"catsHTM download {name}", unit="file") if progress else file_ids
     )
+    missing = []
     for file_id in iterator:
-        # Individual files are best-effort so one gap doesn't abort a long download.
-        if trixel_store.ensure(cat.cat_file_template % (name, file_id), required=False) is not None:
+        # Carry on after a failure, so one gap doesn't abort a long download.
+        filename = cat.cat_file_template % (name, file_id)
+        if trixel_store.ensure(filename, required=False) is not None:
             fetched += 1
+        else:
+            missing.append(filename)
+    if missing:
+        raise RuntimeError(
+            f"catsHTM: {len(missing)} of {len(file_ids)} files of {name} could not be "
+            f"downloaded: {', '.join(missing[:5])}{', ...' if len(missing) > 5 else ''}. "
+            "Calling download_catalog again retries only those; if they fail again, the "
+            "mirror may not have them."
+        )
     return fetched

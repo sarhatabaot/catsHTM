@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import warnings
 
+import numpy as np
 import pytest
 from synthcat import write_catshtm
 
@@ -14,18 +15,12 @@ from catsHTM.download import _trixel_file_ids
 from catsHTM.registry import Catalog
 
 
-@pytest.mark.parametrize(
-    ("n_trixels", "ncat", "expected"),
-    [
-        (8, 100, [0]),
-        (99, 100, [0]),
-        (100, 100, [0, 100]),
-        (250, 100, [0, 100, 200]),
-        (5, 2, [0, 2, 4]),
-    ],
-)
-def test_trixel_file_ids(n_trixels, ncat, expected):
-    assert list(_trixel_file_ids(n_trixels, ncat)) == expected
+def test_trixel_file_ids():
+    counts = np.zeros(400)
+    counts[:8] = np.nan  # not a leaf of the tree
+    counts[[99 - 1, 100 - 1, 250 - 1, 251 - 1]] = 1  # ids count from 1
+    assert _trixel_file_ids(counts, 100) == [0, 100, 200]
+    assert _trixel_file_ids(counts, 50) == [50, 100, 250]
 
 
 @pytest.mark.usefixtures("suppress_whitelist_warning")

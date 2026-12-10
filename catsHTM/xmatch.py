@@ -425,6 +425,7 @@ def xmatch_2cats(
                 catalogs_dir=catalogs_dir,
                 Verbose=Verbose,
                 store=store1,
+                required=True,
             )[0]  # load the content of that trixel (in the form of a numpy array)
             # Cat 1 is a numpy array with the content of a trixel that contains sources, at the highest level of Catalog1
             # PolesCoo ok
@@ -438,7 +439,8 @@ def xmatch_2cats(
             CircRadius = np.max(D) + Search_radius
             ID2 = celestial.htm_search_cone(HTM2, MeanRa, MeanDec, CircRadius, Ind=[])
             # if Verbose==True:
-            ID2w = simplify3(ID2)
+            # only those with sources: the others need not have a file
+            ID2w = [t for t in simplify3(ID2) if HTM2[int(t) - 1]["Nsrc"] > 0]
             time.time()
             if Verbose:
                 print(f"there are {len(ID2w)} trixel overlapping with it")  # ok
@@ -452,6 +454,7 @@ def xmatch_2cats(
                 ID2w
             )  # the number of trixels of cat 2 overlapping with the given trixel of cat1 which we are examining.
 
+            Cat2 = np.array([])
             for s in range(
                 Nid2
             ):  # for all trixels of catalog 2 overlapping with the given trixel of catalog1
@@ -462,6 +465,7 @@ def xmatch_2cats(
                         catalogs_dir=catalogs_dir,
                         Verbose=Verbose,
                         store=store2,
+                        required=True,
                     )
                     np.shape(Cat2)[0]
                     # Cat2ID=np.array(list(zip(ID2w[i]*np.ones(N2),Ind2+np.array(range(N2)))))#MAYBE Ind2-1?
@@ -477,6 +481,7 @@ def xmatch_2cats(
                         catalogs_dir=catalogs_dir,
                         Verbose=Verbose,
                         store=store2,
+                        required=True,
                     )
                     if len(Cat2) > 0:
                         if len(Cat2tmp) > 0:

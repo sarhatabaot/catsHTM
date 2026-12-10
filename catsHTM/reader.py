@@ -86,6 +86,20 @@ def _build_colcell(Ncol, cfg_columns, mat):
     return ColCell, ColUnits
 
 
+def _load_trixel(catalog_dir, filename, dataset):
+    """Load a trixel that has sources according to the index, as ``[sources, columns]``."""
+    path = os.path.join(catalog_dir, filename)
+    data = class_HDF5.HDF5(path).load(dataset, numpy_array=True, Verbose=False)
+    if data.size == 0:
+        what = f"has no dataset {dataset}" if os.path.exists(path) else "does not exist"
+        raise FileNotFoundError(
+            f"catsHTM: {path} {what}, but the catalog's index lists sources there. This copy "
+            "of the catalog is incomplete. If it was downloaded, download_catalog() or "
+            "fetch=True will get the rest."
+        )
+    return data.T
+
+
 def cone_search(
     CatName,
     RA,
@@ -215,23 +229,12 @@ def cone_search(
                 _store.ensure(CatFileTemplate % (CatName, fid))
         FileName_0 = CatFileTemplate % (CatName, FileID[0])
         DataName_0 = htmTemplate % ID_matlab[0]
-        cat = (
-            class_HDF5.HDF5(root_to_data + CatDir + "/" + FileName_0)
-            .load(DataName_0, numpy_array=True)
-            .T
-        )
+        cat = _load_trixel(root_to_data + CatDir, FileName_0, DataName_0)
         for Iid in range(Nid)[1:]:
             FileName = CatFileTemplate % (CatName, FileID[Iid])
             DataName = htmTemplate % ID_matlab[Iid]
 
-            cat = np.vstack(
-                (
-                    cat,
-                    class_HDF5.HDF5(root_to_data + CatDir + "/" + FileName)
-                    .load(DataName, numpy_array=True)
-                    .T,
-                )
-            )
+            cat = np.vstack((cat, _load_trixel(root_to_data + CatDir, FileName, DataName)))
         # if OnlyCone==True:
         D = celestial.sphere_distance_fast(RA, Dec, cat[:, ColRa], cat[:, ColDec])  # [0]
         cat_onlycone = cat[D < Radius, :]
@@ -457,6 +460,7 @@ def load_trix_by_ind(
     Ncol=None,
     Verbose=True,
     store=None,
+    required=False,
 ):  # load_cat in Eran's library
     """Description: given a catalog basename and the index of a trixel, load the content of the corresponding trixel dataset to a numpy array
     Input  :- CatName
@@ -464,6 +468,7 @@ def load_trix_by_ind(
             - A two element vector of lower and upper value. Only lines in which the sorted parameter is between the low and high value will be retrieved.
             If empty, retrieve all lines. Default is empty.
             -number of columns in the catalog.
+            -required: raise an error if the trixel is missing, instead of returning an empty array.
     Output :-a numpy array with the content of the trixel, Ind ?
     example:
     By : Maayane Soumagnac (original Matlab function by Eran Ofek)            August 2018"""
@@ -485,6 +490,9 @@ def load_trix_by_ind(
 
     if store is not None:  # fetch the trixel file on demand
         store.ensure(Filename)
+
+    if required and SearchParValue is None:
+        return _load_trixel(catalogs_dir + "/" + CatDir, Filename, Data_set_name), 1
 
     if SearchParValue is None:
         trixel_data = (
