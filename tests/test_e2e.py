@@ -19,7 +19,6 @@ from __future__ import annotations
 import math
 import os
 import tempfile
-import warnings
 from pathlib import Path
 
 import numpy as np
@@ -48,11 +47,9 @@ def glade_reference():
     cache = Path(os.environ.get("CATSHTM_E2E_CACHE", Path(tempfile.gettempdir()) / "catshtm-e2e"))
     ra, dec = math.radians(REF_RA_DEG), math.radians(REF_DEC_DEG)
     catsHTM.script.d.clear()
-    with warnings.catch_warnings():
-        warnings.simplefilter("ignore")  # mirror's TLS-off warning
-        cat, _colcell, _colunits = catsHTM.cone_search(
-            "GLADEplus", ra, dec, 30.0, catalogs_dir=str(cache), fetch=True
-        )
+    cat, _colcell, _colunits = catsHTM.cone_search(
+        "GLADEplus", ra, dec, 30.0, catalogs_dir=str(cache), fetch=True
+    )
     cat = np.atleast_2d(cat)
     assert cat.size, "cone search returned no sources at the reference position"
     sep = celestial.sphere_distance_fast(ra, dec, cat[:, COL_RA], cat[:, COL_DEC])

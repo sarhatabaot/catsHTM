@@ -28,7 +28,6 @@ import subprocess
 import sys
 import time
 import urllib.request
-import warnings
 from importlib.metadata import version
 from pathlib import Path
 
@@ -451,7 +450,6 @@ def main() -> int:
     args = parser.parse_args()
     catalog = CATALOGS[args.catalog]
     folder = DATA / args.catalog
-    warnings.filterwarnings("ignore", message=".*TLS certificate verification")
     if args.worker:
         level = args.level if args.level == "auto" else int(args.level)
         print(json.dumps(build(catalog, args.worker, level, args.chunk_rows)))

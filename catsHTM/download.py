@@ -34,7 +34,7 @@ def download_catalog(
     catalogs_dir: str = "./data",
     *,
     mirror_root: str | None = None,
-    verify_tls: bool = False,
+    verify_tls: bool = True,
     attempts: int = 6,
     progress: bool = True,
 ) -> int:
@@ -45,8 +45,8 @@ def download_catalog(
     of files now present locally (downloaded or already cached). Already-cached
     files are skipped, so re-running resumes an interrupted download.
 
-    ``mirror_root`` defaults to the built-in mirror; ``verify_tls`` defaults to
-    ``False`` because that mirror serves an incomplete certificate chain.
+    ``mirror_root`` defaults to the built-in mirror. ``verify_tls=False`` skips the
+    check of the mirror's TLS certificate.
     """
     cat = registry.get(name)
     mirror = store.DEFAULT_MIRROR_ROOT if mirror_root is None else mirror_root

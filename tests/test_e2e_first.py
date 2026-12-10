@@ -9,7 +9,6 @@ from __future__ import annotations
 
 import os
 import tempfile
-import warnings
 from pathlib import Path
 
 import h5py
@@ -32,11 +31,9 @@ DATA_FILES = ["FIRST_htm_010900.hdf5", "FIRST_htm_022300.hdf5"]
 def catalogs(tmp_path_factory):
     """Directories of the original files and of the rebuilt ones."""
     cache = Path(os.environ.get("CATSHTM_E2E_CACHE", Path(tempfile.gettempdir()) / "catshtm-e2e"))
-    with warnings.catch_warnings():
-        warnings.simplefilter("ignore")  # mirror's TLS-off warning
-        store = TrixelStore.from_catalog(registry.get("FIRST"), cache)
-        for filename in ["FIRST_htm.hdf5", "FIRST_htmColCell.mat", *DATA_FILES]:
-            store.ensure(filename)
+    store = TrixelStore.from_catalog(registry.get("FIRST"), cache)
+    for filename in ["FIRST_htm.hdf5", "FIRST_htmColCell.mat", *DATA_FILES]:
+        store.ensure(filename)
     original = store.cache_dir
 
     rows = []

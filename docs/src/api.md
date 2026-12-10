@@ -29,7 +29,7 @@ intersect a cone.
 
 ## Downloading data
 
-### `download_catalog(name, catalogs_dir="./data", *, mirror_root=None, verify_tls=False, attempts=6, progress=True)`
+### `download_catalog(name, catalogs_dir="./data", *, mirror_root=None, verify_tls=True, attempts=6, progress=True)`
 
 Download a whole catalog (index, column map, and every trixel file) into
 `catalogs_dir`. Resumable — cached files are skipped. Returns the number of files

@@ -3,7 +3,10 @@ real network (DESIGN.md: on-demand trixel store)."""
 
 from __future__ import annotations
 
+import inspect
 import math
+import ssl
+import urllib.error
 import warnings
 from pathlib import Path
 
@@ -17,8 +20,7 @@ from catsHTM.registry import Catalog
 
 
 def _store(base, cache):
-    # verify_tls=True avoids the TLS-off warning; http servers ignore it anyway.
-    return store.TrixelStore(base, cache, verify_tls=True)
+    return store.TrixelStore(base, cache)
 
 
 def test_ensure_downloads_and_caches(serve_dir, tmp_path):
@@ -75,10 +77,10 @@ def test_from_catalog_builds_base_and_cache(tmp_path):
 
 def test_verify_tls_false_warns_once(tmp_path):
     with pytest.warns(UserWarning, match="TLS certificate verification is disabled"):
-        store.TrixelStore("https://x", tmp_path / "a")
+        store.TrixelStore("https://x", tmp_path / "a", verify_tls=False)
     with warnings.catch_warnings():  # already warned this test -> silent now
         warnings.simplefilter("error")
-        store.TrixelStore("https://x", tmp_path / "b")
+        store.TrixelStore("https://x", tmp_path / "b", verify_tls=False)
 
 
 @pytest.mark.usefixtures("suppress_whitelist_warning")
@@ -125,3 +127,27 @@ def test_load_trix_by_ind_fetches_trixel_via_store(serve_dir, tmp_path):
         assert np.atleast_2d(trix)[0, 5] == pytest.approx(7.0)
     finally:
         registry._REGISTRY.pop("TRX", None)
+
+
+@pytest.mark.parametrize(
+    "function",
+    [store.TrixelStore, catsHTM.cone_search, catsHTM.xmatch_2cats, catsHTM.download_catalog],
+)
+def test_tls_is_verified_by_default(function):
+    assert inspect.signature(function).parameters["verify_tls"].default is True
+
+
+@pytest.mark.parametrize("wrapped", [True, False])
+def test_bad_certificate_fails_at_once(tmp_path, monkeypatch, wrapped):
+    calls = []
+
+    def refuse(self, url, tmp):
+        calls.append(url)
+        error = ssl.SSLCertVerificationError("bad")
+        error.verify_message = "certificate has expired"
+        raise urllib.error.URLError(error) if wrapped else error
+
+    monkeypatch.setattr(store.TrixelStore, "_download", refuse)
+    with pytest.raises(RuntimeError, match="certificate has expired.*verify_tls=False"):
+        store.TrixelStore("https://x", tmp_path).ensure("f.hdf5", required=False)
+    assert len(calls) == 1

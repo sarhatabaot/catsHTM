@@ -227,7 +227,7 @@ def xmatch_2cats(
     Debug=False,
     fetch=False,
     mirror_root=None,
-    verify_tls=False,
+    verify_tls=True,
 ):
     """Description: cross match two HDF5/HTM catalogs: for each source in the first catalog, the index of the nearest source in the second catalog
     (nearest within some specified distance) is saved.
