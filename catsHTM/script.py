@@ -8,6 +8,7 @@ The historical monolith was split into focused modules:
 * ``builder.py``  — building catalogs (create_catalog)
 * ``simplify.py`` — small nested-list helpers
 * ``store.py`` / ``registry.py`` — on-demand fetch + catalog registry
+* ``locations.py`` — where to find catalogs (set_locations)
 
 This module re-exports the public API plus the few helpers historically reached
 as ``catsHTM.script.<name>``, so both ``import catsHTM`` and
@@ -19,6 +20,7 @@ from . import xmatch as _xmatch
 from . import ztf as _ztf
 from .builder import create_catalog  # noqa: F401
 from .download import download_catalog  # noqa: F401
+from .locations import locate, set_locations  # noqa: F401
 from .reader import *  # noqa: F401,F403
 
 # Non-public helpers historically reachable as catsHTM.script.<name> (and used by
@@ -43,4 +45,5 @@ __all__ = (
     + list(_xmatch.__all__)
     + list(_ztf.__all__)
     + ["simplify_list", "simplify2", "simplify3", "download_catalog", "create_catalog"]
+    + ["set_locations", "locate"]
 )

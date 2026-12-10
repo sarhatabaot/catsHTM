@@ -12,7 +12,7 @@ import warnings
 import numpy as np
 import scipy.io as sio
 
-from . import celestial, class_HDF5, params, registry, store
+from . import celestial, class_HDF5, locations, params, registry
 
 # Cache of loaded index-file arrays (keyed by file path and dataset) so the same index
 # is not reloaded repeatedly, e.g. within a loop. See search_htm_ind. It retains
@@ -94,8 +94,8 @@ def _load_trixel(catalog_dir, filename, dataset):
         what = f"has no dataset {dataset}" if os.path.exists(path) else "does not exist"
         raise FileNotFoundError(
             f"catsHTM: {path} {what}, but the catalog's index lists sources there. This copy "
-            "of the catalog is incomplete. If it was downloaded, download_catalog() or "
-            "fetch=True will get the rest."
+            "of the catalog is incomplete. If it was downloaded, download_catalog() "
+            "with its catalogs_dir will get the rest."
         )
     return data.T
 
@@ -105,7 +105,7 @@ def cone_search(
     RA,
     Dec,
     Radius,
-    catalogs_dir="./data",
+    catalogs_dir=None,
     RadiusUnits="arcsec",
     IndexFileTemplate=params.IndexFileTemplate,
     CatFileTemplate=params.CatFileTemplate,
@@ -127,7 +127,8 @@ def cone_search(
             - J2000.0 R.A. [radians, [H M S], or sexagesimal string].
             - J2000.0 Dec. [radians, [sign D M S], or sexagesimal string].
             - Search radius [arcsec].
-            - Optionnal:RadiusUnits - Radius units. Default is 'arcsec'. DO NOT CHANGE THIS DEFAULT
+            - Optionnal:catalogs_dir - The directory of the catalogs. Default is the first of the set_locations() that has the catalog or, if none were set, "./data".
+                        RadiusUnits - Radius units. Default is 'arcsec'. DO NOT CHANGE THIS DEFAULT
                         IndexFileTemplate - Index Catalog name template. Default is '%s_htm.hdf5'.
                         CatFileTemplate - Catalog name template. Default is '%s_htm_%06d.hdf5'.
                         htmTemplate - HTM dataset template name. Default is 'htm_%06d'.
@@ -149,6 +150,11 @@ def cone_search(
         )
         print("*************")
 
+    # With a store, the index and covering trixels are downloaded into catalogs_dir as
+    # needed. Without one, only local files are used.
+    catalogs_dir, _store = locations.resolve(
+        CatName, catalogs_dir, fetch=fetch, mirror_root=mirror_root, verify_tls=verify_tls
+    )
     root_to_data = catalogs_dir + "/"
     CatDir = get_CatDir(CatName)
 
@@ -156,17 +162,6 @@ def cone_search(
     if NcatinFile is None:
         NcatinFile = registry.ncat_in_file(CatName)
     cfg_columns = registry.columns(CatName)
-
-    # Phase 2: optional on-demand fetch of the index + covering trixels from the
-    # catalog mirror into catalogs_dir. Off by default (local files only).
-    _store = None
-    if fetch:
-        _store = store.TrixelStore.from_catalog(
-            registry.get(CatName),
-            catalogs_dir,
-            store.DEFAULT_MIRROR_ROOT if mirror_root is None else mirror_root,
-            verify_tls=verify_tls,
-        )
 
     Rad = 180.0 / math.pi
 

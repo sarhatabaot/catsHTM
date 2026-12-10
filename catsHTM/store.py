@@ -106,9 +106,9 @@ class TrixelStore:
             if not filecmp.cmp(ours, theirs, shallow=False):
                 raise RuntimeError(
                     f"catsHTM: {self.cache_dir} is not the same catalog as {self.base_url}: "
-                    "their index files differ, so nothing was downloaded into it. It may be "
-                    "one you built, or an older version. Use another catalogs_dir to download "
-                    "the catalog."
+                    "their index files differ, so nothing was downloaded into it. If it is an "
+                    "old download, delete that folder to download the catalog again. If you "
+                    "built it, use another catalogs_dir to download the mirror's."
                 )
         _compared.add(self._index_key())
         return True

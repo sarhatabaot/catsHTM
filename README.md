@@ -89,6 +89,13 @@ First, you need to specify the path to the directory where the HDF5 formatted ca
 >>> cat, colcell, colunits = catsHTM.cone_search('GLADEplus', 4.56, 0.5, 30, catalogs_dir='./data', fetch=True)
 ```
 
+**catsHTM-py — several locations:** list your folders and download servers once, and each catalog comes from the first one that has it. See [Catalog locations](docs/src/locations.md).
+
+```python
+>>> catsHTM.set_locations(['/data/my-catalogs', 'https://wao-data.org/catsHTM'])
+>>> cat, colcell, colunits = catsHTM.cone_search('GLADEplus', 4.56, 0.5, 30)
+```
+
 For local files you've already downloaded, point `catalogs_dir` at them and omit `fetch`:
 
 ```python

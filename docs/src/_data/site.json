@@ -8,6 +8,7 @@
     { "text": "Install", "url": "/install/" },
     { "text": "The format", "url": "/format/" },
     { "text": "Catalog data", "url": "/data/" },
+    { "text": "Catalog locations", "url": "/locations/" },
     { "text": "Cone search", "url": "/cone-search/" },
     { "text": "Cross-match", "url": "/crossmatch/" },
     { "text": "Create a catalog", "url": "/create-a-catalog/" },

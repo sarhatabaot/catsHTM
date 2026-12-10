@@ -36,7 +36,7 @@ A 3-tuple:
 | `CatName` | catalog name (see [Add a catalog](/add-a-catalog/) for the registry) |
 | `RA`, `Dec` | cone centre, in **radians** |
 | `Radius` | search radius, in **arcsec** |
-| `catalogs_dir` | directory holding (or caching) the HDF5/HTM files (default `./data`) |
+| `catalogs_dir` | directory holding (or caching) the HDF5/HTM files (default: your [catalog locations](/locations/), or `./data`) |
 | `NcatinFile` | trixels-per-file grouping; resolved from the registry when omitted |
 | `fetch` | download the index + covering trixels on demand (default `False`) — see [Catalog data](/data/) |
 
