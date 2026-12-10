@@ -13,9 +13,11 @@ Ported and generalized from the marshal read path (ADR 0005). Used by
 
 from __future__ import annotations
 
+import filecmp
 import logging
 import os
 import ssl
+import tempfile
 import time
 import urllib.error
 import urllib.request
@@ -31,14 +33,20 @@ _CHUNK = 1 << 20
 _RETRYABLE = (urllib.error.URLError, ssl.SSLError, ConnectionError, TimeoutError)
 _sleep = time.sleep  # indirection so tests can stub out backoff waits
 _warned_tls = False
+_compared: set[tuple] = set()  # index files found to be the same as the mirror's
 
 
 class TrixelStore:
     """Local cache of one catalog's HDF5 files, fetched lazily from a mirror."""
 
-    def __init__(self, base_url, cache_dir, *, attempts=6, verify_tls=True, timeout=120):
+    def __init__(
+        self, base_url, cache_dir, *, attempts=6, verify_tls=True, timeout=120, index=None
+    ):
+        """``index`` is the filename of the catalog's index. With it, files are only
+        downloaded into a directory that holds the same catalog as the mirror."""
         self.base_url = str(base_url).rstrip("/")
         self.cache_dir = Path(cache_dir)
+        self.index = index
         self.attempts = attempts
         self.timeout = timeout
         self.verify_tls = verify_tls
@@ -55,6 +63,7 @@ class TrixelStore:
         local cache is ``catalogs_dir / cat.directory``."""
         tail = (cat.base_url or cat.directory).removeprefix("./").strip("/")
         base_url = f"{str(mirror_root).rstrip('/')}/{tail}"
+        kwargs.setdefault("index", cat.index_file_template % cat.name)
         return cls(base_url, Path(catalogs_dir) / cat.directory, **kwargs)
 
     def ensure(self, filename, *, required=True) -> Path | None:
@@ -62,12 +71,50 @@ class TrixelStore:
 
         A cached non-empty file is returned as-is. On a 404 (or, with
         ``required=False``, any persistent failure) the file is treated as absent:
-        ``ensure`` returns ``None`` when ``required=False`` and raises otherwise.
+        ``ensure`` returns ``None`` when ``required=False`` and raises otherwise. It
+        always raises if the directory holds a different catalog from the mirror's.
         """
         dst = self.cache_dir / filename
         if dst.exists() and dst.stat().st_size > 0:
             return dst
+        if not self._same_catalog(required):
+            return None
         self.cache_dir.mkdir(parents=True, exist_ok=True)
+        dst = self._fetch(filename, dst, required)
+        if dst is not None and filename == self.index:
+            _compared.add(self._index_key())
+        return dst
+
+    def _index_key(self):
+        path = self.cache_dir / self.index
+        stat = path.stat()
+        return self.base_url, os.path.realpath(path), stat.st_mtime_ns, stat.st_size
+
+    def _same_catalog(self, required):
+        """Check, once per session, that the index in the directory, if any, is the
+        mirror's. Return False if the mirror's can't be had, and isn't ``required``."""
+        if self.index is None:
+            return True
+        ours = self.cache_dir / self.index
+        if not (ours.exists() and ours.stat().st_size > 0) or self._index_key() in _compared:
+            return True
+        # not in cache_dir, which may be a catalog of the user's
+        with tempfile.TemporaryDirectory() as tmp:
+            theirs = self._fetch(self.index, Path(tmp) / self.index, required)
+            if theirs is None:
+                return False
+            if not filecmp.cmp(ours, theirs, shallow=False):
+                raise RuntimeError(
+                    f"catsHTM: {self.cache_dir} is not the same catalog as {self.base_url}: "
+                    "their index files differ, so nothing was downloaded into it. It may be "
+                    "one you built, or an older version. Use another catalogs_dir to download "
+                    "the catalog."
+                )
+        _compared.add(self._index_key())
+        return True
+
+    def _fetch(self, filename, dst, required) -> Path | None:
+        """Download ``filename`` to the path ``dst``."""
         url = f"{self.base_url}/{filename}"
         tmp = dst.with_name(f"{dst.name}.{os.getpid()}.tmp")  # per-process: concurrency-safe
         last = None

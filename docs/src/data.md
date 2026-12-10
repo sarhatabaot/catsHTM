@@ -43,6 +43,13 @@ Downloads check the server's TLS certificate, and stop with an error if it is no
 To use a mirror whose certificate cannot be checked but that you trust, pass
 `verify_tls=False`.
 
+### Catalogs you already have
+
+If `catalogs_dir` already has the catalog, `fetch=True` only downloads the files that
+are missing from it. First it checks that it is the same catalog as the mirror's, by
+comparing their index files. If it isn't, for example because you built it yourself, you
+get an error, and nothing is added to it.
+
 ## Option B — pre-download a subset
 
 If you prefer to stage files yourself (offline use, a shared volume, a cluster),
@@ -51,6 +58,10 @@ download the catalogs you need into `catalogs_dir` and call `cone_search` /
 `catalogs_dir/<catalog directory>/<cat>_htm*.hdf5`. See the project
 [README]({{ site.repo }}#how-to-obtain-the-formatted-catalogs) for mirror
 sources.
+
+If a search needs a file that your copy doesn't have, you get an error naming the file.
+(Up to version 0.4.1, `xmatch_2cats` took a missing file to mean that there are no sources
+there, and missed matches.)
 
 > `xmatch_2cats` also takes `fetch=True` — it downloads both catalogs' index,
 > column map and the trixels it touches on demand. A large cross-match can pull
@@ -67,6 +78,7 @@ n = catsHTM.download_catalog("GLADEplus", catalogs_dir="./data")
 ```
 
 It resolves the catalog from the registry and pulls the index, `.mat`, and all
-trixel files. It's **resumable** — already-downloaded files are skipped, so
+trixel files. If some files fail, it downloads the rest and then raises an error naming
+them. It's **resumable** — already-downloaded files are skipped, so
 re-running continues an interrupted download. Beware: full catalogs are large
 (up to ~1 TB each). `mirror_root` and `verify_tls` work as for `cone_search`.
