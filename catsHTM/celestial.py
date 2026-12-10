@@ -372,7 +372,7 @@ def htm_search_cone(HTM, Long, Lat, Radius, Ind):  # NOT TESTED
                    - Search radius [radians].
             Output: - list of indexes of the intersecting trixeels"""
 
-    if Ind == []:
+    if len(Ind) == 0:
         Sons = np.arange(8) + 1
     else:
         Sons = Ind
@@ -391,7 +391,7 @@ def htm_search_cone(HTM, Long, Lat, Radius, Ind):  # NOT TESTED
     for i in range(Nsons):
         if Flag[i] == 1.0:
             CSons = Sons[i]
-            if HTM[int(CSons) - 1]["son"] == []:
+            if len(HTM[int(CSons) - 1]["son"]) == 0:
                 ID.append(CSons)
                 # if ID==[]:
                 # else:

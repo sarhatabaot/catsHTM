@@ -133,7 +133,7 @@ def match_cats(Cat, Refcat, Radius=2, RadiusUnits="arcsec"):
     for r, _s in enumerate(Iuppx):
         Iupp[r] = min(Ncat, Iuppx[r] + 1)
     Ncand = Iupp - Ilow
-    Ic = np.array(np.where(Ncand >= 1))[0]
+    Ic = np.array(np.where(Ncand >= 0))[0]  # 0: a single candidate row
     Nc = np.shape(Ic)[0]
 
     Vec = dict()
@@ -155,7 +155,7 @@ def match_cats(Cat, Refcat, Radius=2, RadiusUnits="arcsec"):
             Cat[Icat - 1, 0], Cat[Icat - 1, 1], Refcat[Iref, 0], Refcat[Iref, 1]
         )[0]
         IndRelative = np.where(Dist <= Radius[Iref])[0]
-        IndCat = Ilow[Icr] - 1 + IndRelative
+        IndCat = Ilow[Iref] - 1 + IndRelative
         Vec["Nfound"][Iref] = np.shape(IndCat)[0]  # ok
         if Vec["Nfound"][Iref] > 0:
             Vec["MinDist"][Iref] = np.min(Dist[IndRelative])
@@ -345,7 +345,6 @@ def xmatch_2cats(
         )  # xmatch builds headers from the .mat
     ColCell2 = load_colcell(catalogs_dir + "/" + CatDir2, Catname2)[0]
     ColUnits2 = load_colcell(catalogs_dir + "/" + CatDir2, Catname2)[1]
-    Ncol2 = np.shape(ColCell2)[0]
 
     if store1 is not None:
         store1.ensure(Catname1 + "_htmColCell.mat", required=False)
@@ -433,9 +432,6 @@ def xmatch_2cats(
             MeanRa = np.mean(HTM[index_cat1 - 1]["coo"][:, 0])  # le meam Ra de ce trixel
             MeanDec = np.mean(HTM[index_cat1 - 1]["coo"][:, 1])  # le mean Dec de ce trixel
 
-            MinDec = np.min(HTM[index_cat1 - 1]["coo"][:, 1]) - Search_radius
-            MaxDec = np.max(HTM[index_cat1 - 1]["coo"][:, 1]) + Search_radius
-
             D = celestial.sphere_dist_fast(
                 MeanRa, MeanDec, HTM[index_cat1 - 1]["coo"][:, 0], HTM[index_cat1 - 1]["coo"][:, 1]
             )[0]
@@ -450,7 +446,8 @@ def xmatch_2cats(
                     f"the list of trixels indexes of Catalog_2({Catname2}) overlapping with the trixel #{index_cat1} of Catalog_1({Catname1}) is {ID2w}"
                 )
 
-            # load all the data corresponding to ID2w
+            # load all the data corresponding to ID2w. Whole trixels, not a range of Dec: the
+            # sides of a trixel are curved, so the Dec of its corners does not bound it.
             Nid2 = len(
                 ID2w
             )  # the number of trixels of cat 2 overlapping with the given trixel of cat1 which we are examining.
@@ -462,9 +459,7 @@ def xmatch_2cats(
                     [Cat2, Ind2] = load_trix_by_ind(
                         Catname2,
                         ID2w[s],
-                        [MinDec, MaxDec],
                         catalogs_dir=catalogs_dir,
-                        Ncol=Ncol2,
                         Verbose=Verbose,
                         store=store2,
                     )
@@ -479,9 +474,7 @@ def xmatch_2cats(
                     [Cat2tmp, Ind2] = load_trix_by_ind(
                         Catname2,
                         ID2w[s],
-                        [MinDec, MaxDec],
                         catalogs_dir=catalogs_dir,
-                        Ncol=Ncol2,
                         Verbose=Verbose,
                         store=store2,
                     )
@@ -535,11 +528,10 @@ def xmatch_2cats(
                 IsN = np.isnan(
                     IndCatMinDist
                 )  # un tableau de booleans qui est True la ou il y a zero sources cross-matched, et False la ou il y en a
-                IndCatMinDist[IsN] = True  #
                 # if V
 
                 indexes_analog_to_matlab = np.zeros(np.shape(IndCatMinDist))
-                indexes_analog_to_matlab[IndCatMinDist != 1] = IndCatMinDist[IndCatMinDist != 1]
+                indexes_analog_to_matlab[~IsN] = IndCatMinDist[~IsN]
                 # THIS CHECK IS CRUCIAL! DON'T ARAISE
                 # if Verbose==True:
                 #

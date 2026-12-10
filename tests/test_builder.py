@@ -127,7 +127,7 @@ def test_cone_search_matches_brute_force(tmp_path, ra, dec):
     assert sorted(found[:, 2]) == sorted(expected)
 
 
-def test_dec_range_load_used_by_xmatch(tmp_path):
+def test_dec_range_load(tmp_path):
     n = 100
     data = np.column_stack([np.full(n, 0.5), np.linspace(0.5, 0.6, n), np.arange(n)])
     write(tmp_path, data, level=1)
