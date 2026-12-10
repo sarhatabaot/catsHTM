@@ -36,7 +36,7 @@ _warned_tls = False
 class TrixelStore:
     """Local cache of one catalog's HDF5 files, fetched lazily from a mirror."""
 
-    def __init__(self, base_url, cache_dir, *, attempts=6, verify_tls=False, timeout=120):
+    def __init__(self, base_url, cache_dir, *, attempts=6, verify_tls=True, timeout=120):
         self.base_url = str(base_url).rstrip("/")
         self.cache_dir = Path(cache_dir)
         self.attempts = attempts
@@ -86,6 +86,13 @@ class TrixelStore:
                 last = exc  # other HTTP errors are retried
             except _RETRYABLE as exc:
                 tmp.unlink(missing_ok=True)
+                reason = getattr(exc, "reason", exc)  # URLError wraps the cause
+                if isinstance(reason, ssl.SSLCertVerificationError):  # retrying is no use
+                    raise RuntimeError(
+                        f"catsHTM: the TLS certificate for {url} could not be verified "
+                        f"({reason.verify_message}). If you trust this server anyway, pass "
+                        "verify_tls=False."
+                    ) from exc
                 last = exc
             if attempt < self.attempts:
                 backoff = min(30, 2**attempt)
@@ -122,8 +129,6 @@ def _warn_tls_once(base_url: str) -> None:
     _warned_tls = True
     warnings.warn(
         f"catsHTM.TrixelStore: TLS certificate verification is disabled "
-        f"(verify_tls=False) for downloads from {base_url!r}. The default mirror "
-        f"serves an incomplete certificate chain; pass verify_tls=True to enforce "
-        f"verification against a properly provisioned mirror.",
+        f"(verify_tls=False) for downloads from {base_url!r}.",
         stacklevel=3,
     )

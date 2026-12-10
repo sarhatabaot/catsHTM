@@ -35,14 +35,13 @@ their mirror location; for your own, set `base_url` on the
 | --- | --- |
 | `fetch` | `True` to download missing files on demand (default `False`, local only) |
 | `mirror_root` | base URL of the mirror (default: the wao-data mirror) |
-| `verify_tls` | verify TLS certificates when downloading (see the caveat below) |
+| `verify_tls` | check TLS certificates when downloading (default `True`) |
 
-### TLS caveat
+### TLS certificates
 
-The default `wao-data.org` mirror serves an **incomplete certificate chain**, so
-certificate verification fails against it. `verify_tls` therefore defaults to
-`False` (with a one-time warning). If you point `mirror_root` at a properly
-provisioned mirror, pass `verify_tls=True` to enforce verification.
+Downloads check the server's TLS certificate, and stop with an error if it is not valid.
+To use a mirror whose certificate cannot be checked but that you trust, pass
+`verify_tls=False`.
 
 ## Option B — pre-download a subset
 

@@ -133,8 +133,8 @@ The vendored trio (stashed for reference; originals in
    the marshal hack.
 5. **Opt-in e2e.** One test that lazily fetches a single real trixel and asserts
    a real cone_search result, behind a pytest marker + env flag (network +
-   `wao-data` mirror required; **TLS verification off** by default — the mirror
-   serves an incomplete cert chain).
+   `wao-data` mirror required; TLS certificates are
+   verified by default).
 
 **Exit criteria:** `uv run pytest` green on synthetic; `uv run pytest -m e2e`
 green when network is available.
@@ -155,7 +155,7 @@ catalog = {
   "index_file": "...", "trixel_template": "...",
   "ncat_in_file": 100,            # from metadata, NOT a global
   "columns": {"ra": 0, "dec": 1, "pgc": 3, "z_helio": 22, "d_l": 27, ...},
-  "match_radius_arcsec": 30, "verify_tls": False,
+  "match_radius_arcsec": 30, "verify_tls": True,
 }
 ```
 
@@ -220,8 +220,8 @@ Trixel addressing (easy to conflate):
    redshifts unless `dist_flag ∈ {2,3}`; catsHTM GLADE+ encodes it differently
    (validated reference has `z_helio=0.075` at `dist_flag=1`). **Copying the old
    threshold silently drops valid redshifts — known trap.**
-5. **TLS off by default** (incomplete cert chain on `wao-data`). Flip if a
-   better-provisioned mirror is used.
+5. **TLS verified by default.** It was off while `wao-data` served an incomplete
+   certificate chain; that is fixed.
 6. **Read-path completeness.** No PM epoch propagation, no
    variance/error columns yet (see §8).
 

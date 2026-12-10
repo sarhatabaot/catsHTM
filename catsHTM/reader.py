@@ -105,7 +105,7 @@ def cone_search(
     OutType="np_array",
     fetch=False,
     mirror_root=None,
-    verify_tls=False,
+    verify_tls=True,
     verbose=False,
 ):
     """Description: Perform a cone search around RA/Dec on a local catalog in HDF5 format sorted into HTM.
@@ -125,7 +125,7 @@ def cone_search(
                         ColCellFile - Default is '%s_htmColCell.mat'.
                         fetch       - If True, download the index and covering trixel files from the catalog mirror into catalogs_dir on demand. Default is False (use local files only).
                         mirror_root - Base URL of the mirror to fetch from. Default is the wao-data mirror.
-                        verify_tls  - Verify TLS certificates when fetching. Default is False (the default mirror serves an incomplete certificate chain).
+                        verify_tls  - Verify TLS certificates when fetching. Default is True.
     By : Maayane Soumagnac (original Matlab function by Eran Ofek)            Feb 2018
     Output  : a numpy array where each line is the catalog line for the sources inside the cone"""
     if verbose:
