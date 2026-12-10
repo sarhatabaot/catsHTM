@@ -488,7 +488,7 @@ def load_trix_by_ind(
     if SearchParValue is None:
         trixel_data = (
             class_HDF5.HDF5(catalogs_dir + "/" + CatDir + "/" + Filename)
-            .load(Data_set_name, numpy_array=True)
+            .load(Data_set_name, numpy_array=True, Verbose=Verbose)
             .T
         )
         Ind = 1
