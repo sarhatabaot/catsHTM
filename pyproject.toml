@@ -1,6 +1,6 @@
 [project]
 name = "catshtm-py"
-version = "0.3.1"
+version = "0.4.0"
 description = "Fast access and cross-matching of large astronomical catalogs (HDF5/HTM format). Python line of the Matlab-origin catsHTM."
 readme = "README.md"
 requires-python = ">=3.12"
