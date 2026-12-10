@@ -14,9 +14,9 @@ import scipy.io as sio
 
 from . import celestial, class_HDF5, params, registry, store
 
-# Cache of loaded index-file arrays (keyed by "<cat>_HTM_array") so the same index
+# Cache of loaded index-file arrays (keyed by file path and dataset) so the same index
 # is not reloaded repeatedly, e.g. within a loop. See search_htm_ind. It retains
-# one array per catalog for the process lifetime; call clear_index_cache() to reset.
+# one array per index file for the process lifetime; call clear_index_cache() to reset.
 d = dict()
 
 
@@ -283,13 +283,14 @@ def search_htm_ind(Filename, Long, Lat, Radius, path, VarName=None, CatDir=None,
         cat_name = Filename.split("_")[0]
         VarName = cat_name + "_HTM"
 
-    # Cache by key: `VarName in list(d.values())` would compare a str against the
-    # cached ndarrays (ambiguous-truth ValueError once anything is cached).
-    cache_key = str(VarName) + "_array"
+    index_path = path + "/" + CatDir + "/" + Filename
+    # By full path, not name: copies of a catalog in several places have different
+    # indexes. Check for the key, not `in d.values()`, which would compare arrays.
+    cache_key = (os.path.realpath(index_path), VarName)
     if cache_key not in d:
         if verbose:
             print(f"I have not seen the index file corresponding to {VarName} yet")
-        DataHTM_indexfile = class_HDF5.HDF5(path + "/" + CatDir + "/" + Filename).load(
+        DataHTM_indexfile = class_HDF5.HDF5(index_path).load(
             VarName, numpy_array=True
         )  # load the indexfile content
         d[cache_key] = DataHTM_indexfile

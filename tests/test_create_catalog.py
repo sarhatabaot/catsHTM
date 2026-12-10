@@ -397,3 +397,26 @@ def test_directory_has_ordinary_permissions(tmp_path):
     (tmp_path / "plain").mkdir()
     ordinary = stat.S_IMODE((tmp_path / "plain").stat().st_mode)
     assert stat.S_IMODE(create(tmp_path).stat().st_mode) == ordinary
+
+
+# --- several copies of a catalog --------------------------------------------
+
+
+@pytest.mark.parametrize("levels", [(7, 5), (4, 4)])
+def test_two_copies_of_a_catalog(tmp_path, levels):
+    """Regression: the second copy was searched with the index of the first."""
+    for i, level in enumerate(levels):
+        create(tmp_path / str(i), frame()[i : i + 1], htm_level=level)  # no source in common
+    catsHTM.clear_index_cache()
+    for _ in range(2):
+        for i in (0, 1):
+            assert search(tmp_path / str(i), i)[0][0, 2] == MAG[i]
+            assert search(tmp_path / str(i), 1 - i)[0].size == 0
+
+
+def test_relative_path_after_changing_directory(tmp_path, monkeypatch):
+    for i in (0, 1):
+        create(tmp_path / str(i), frame()[i : i + 1])
+    for i in (0, 1):
+        monkeypatch.chdir(tmp_path / str(i))
+        assert search(".", i)[0][0, 2] == MAG[i]

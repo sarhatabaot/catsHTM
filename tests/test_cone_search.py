@@ -132,8 +132,8 @@ def test_repeated_cone_search_uses_index_cache(tmp_path):
         assert np.atleast_2d(a1[0]).shape[0] == 1
         assert np.atleast_2d(b[0]).shape[0] == 1
         assert np.atleast_2d(a2[0]).shape[0] == 1
-        # one index array per catalog, keyed by "<cat>_HTM_array"; no "_name" entries
-        assert set(catsHTM.reader.d) == {"CATA_HTM_array", "CATB_HTM_array"}
+        # one index array per catalog; no "_name" entries
+        assert sorted(name for _, name in catsHTM.reader.d) == ["CATA_HTM", "CATB_HTM"]
     finally:
         registry._REGISTRY.pop("CATA", None)
         registry._REGISTRY.pop("CATB", None)
