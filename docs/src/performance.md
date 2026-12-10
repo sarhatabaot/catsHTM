@@ -46,6 +46,40 @@ Everything matched:
 Dec index. A cone search took 1.1 ms on average, with radii of 2″, 60″ and 0.5° and the
 files already read into memory by the checks.
 
+## NVSS
+
+The [NVSS radio survey](https://heasarc.gsfc.nasa.gov/w3browse/all/nvss.html) has
+1,773,484 sources over most of the sky. The catalog is built from HEASARC's copy of the
+authors' table, with the same 12 columns as wao-data.
+
+### Build time
+
+| Run | HTM level | Build time | Peak memory |
+|---|---|---|---|
+| [2026-12-10]({{ site.repo }}/blob/master/benchmarks/nvss-2026-12-10.json), work machine | 7 | **9.7 s** (9.7–9.8) | 616 MB |
+| same | 5 | **3.4 s** (3.3–3.4) | 616 MB |
+
+Level 7 makes a 196 MB catalog, and level 5 a 173 MB one. Reading the table first took
+2.0 s.
+
+### Accuracy
+
+The catalog matches the survey's table: every source, every position and all 17,734,840
+other values. It has the same files, trixels and index as wao-data, and 1,212 cone
+searches agreed with a brute-force search of the table.
+
+Some of **wao-data's own NVSS values are wrong**. Every difference between the two
+catalogs is one of these:
+
+| Column on wao-data | What is wrong | Sources |
+|---|---|---|
+| `Flux` | leading digits missing above 10,000 mJy: 118,369 became 18,369 | 61 |
+| `errFlux` | leading digits missing above 1,000 mJy | 6 |
+| `MajorAxis`, `MinorAxis` | leading digit missing above 100″: 108.7 became 8.7 | 22,756 and 3,546 |
+| `PA` | decimals missing | 255,338 |
+| `errPA` | holds a copy of `PA`, not its error | 283,930 |
+| all | two sources on a trixel edge, J044937-000000 and J180000-232650, are listed twice | 2 |
+
 ## Machines
 
 | | Work machine |
@@ -54,8 +88,8 @@ files already read into memory by the checks.
 | Memory | 47 GB |
 | Disk | NVMe SSD |
 | Limits | 2 CPUs, 6 GB of memory, low priority |
-| Software | Python 3.13.11, NumPy 2.5.1, h5py 3.16.0, Astropy 8.0.3 |
-| catsHTM-py | commit `8685588` |
+| Software | Python 3.13.11, NumPy 2.5.1, h5py 3.16.0, Astropy 8.0.3, pandas 3.1.2 |
+| catsHTM-py | commits `8685588` (FIRST) and `79700c0` (NVSS); the builder is the same in both |
 
 The machine was also in use for other work. A build is mostly single-threaded and used
 about 1.1 CPUs on average, so the 2-CPU limit probably made little difference.
@@ -65,12 +99,14 @@ about 1.1 CPUs on average, so the 2-CPU limit probably made little difference.
 From a clone of the [repository]({{ site.repo }}):
 
 ```sh
-uv run --frozen scripts/first_baseline.py
+uv run --frozen scripts/baseline.py first
+uv run --frozen scripts/baseline.py nvss
 ```
 
-The first run downloads about 200 MB; after that it takes about a minute. It reports an
-error if any check fails, and saves every measurement in `data/first/baseline.json`.
-Use `--cpus` and `--runs` to change the CPU limit and the number of builds.
+The first run downloads about 200 MB for each catalog; after that, both take a minute or
+two. Each reports an error if any check fails, and saves every measurement in
+`data/<catalog>/baseline.json`. Use `--cpus` and `--runs` to change the CPU limit and the
+number of builds.
 
 To record a run, copy that file to
-[`benchmarks/`]({{ site.repo }}/tree/master/benchmarks) and add a row to the table above.
+[`benchmarks/`]({{ site.repo }}/tree/master/benchmarks) and add a row to the tables above.
