@@ -10,6 +10,7 @@
     { "text": "Catalog data", "url": "/data/" },
     { "text": "Cone search", "url": "/cone-search/" },
     { "text": "Cross-match", "url": "/crossmatch/" },
+    { "text": "Create a catalog", "url": "/create-a-catalog/" },
     { "text": "Add a catalog", "url": "/add-a-catalog/" },
     { "text": "API", "url": "/api/" }
   ]

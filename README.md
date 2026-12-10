@@ -363,6 +363,19 @@ Currently, the following catalogs are available in this format (alphabetical ord
 * ZTF-DR1 stellar variability catalog (input name: `ztfSrcLCDR1`)
 * ZTF-DR1 variable star candidates (input name: `ztfDR1var`)
 
+## How to create a catalog from your own table?
+
+`create_catalog` turns an Astropy `Table`, a pandas `DataFrame` or a 2-D NumPy array into a catsHTM catalog:
+
+```python
+import catsHTM
+
+catsHTM.create_catalog(table, "MYSURVEY", "./data", coord_units="deg")
+cat, colcell, colunits = catsHTM.cone_search("MYSURVEY", ra_rad, dec_rad, 10, catalogs_dir="./data")
+```
+
+See [Create a catalog](docs/src/create-a-catalog.md) for the options.
+
 ## How to add your own catalog? (the registry)
 
 Catalogs live in a **registry** (`catsHTM.registry`). The names above are seeded

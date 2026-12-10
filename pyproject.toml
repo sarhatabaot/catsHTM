@@ -49,6 +49,8 @@ include = ["catsHTM", "README.md", "LICENSE.txt", "DESIGN.md"]
 
 [dependency-groups]
 dev = [
+    "astropy>=8.0.3",
+    "pandas>=3.1.2",
     "pytest>=8",
     "pytest-cov",
     "ruff",
