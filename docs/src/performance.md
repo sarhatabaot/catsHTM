@@ -103,6 +103,19 @@ keeps in memory only while there is room. Each time, all 2 billion values were r
 and matched, every source was in the right trixel, and 1,500 cone searches found their
 source.
 
+## Matching objects
+
+[`match_objects`](/match-objects/) against a loop of cone searches, for 50,000 FIRST
+sources, each moved by about 4″, matched against wao-data's NVSS on the local disk:
+
+| Run | Radius | `match_objects` | Cone searches | Objects with a match |
+|---|---|---|---|---|
+| [2026-12-13]({{ site.repo }}/blob/master/benchmarks/match-objects-2026-12-13.json), work machine | 10″ | **2.1 s** | 50 s | 19,757 |
+| same | 60″ | **2.2 s** | 54 s | 31,531 |
+
+`match_objects` times are the median of three runs. For every object, its matches were
+the same as its cone search returned, and its nearest match the closest of those.
+
 ## Machines
 
 | | Work machine |
@@ -125,12 +138,15 @@ From a clone of the [repository]({{ site.repo }}):
 uv run --frozen scripts/baseline.py first
 uv run --frozen scripts/baseline.py nvss
 uv run --frozen scripts/large_build.py    # needs 40 GB of disk
+uv run --frozen scripts/match_benchmark.py
 ```
 
 The first run downloads about 200 MB for each survey; after that, the first two take a
 minute or two each. Every script reports an error if any check fails, and saves every measurement in
 `data/<catalog>/baseline.json`. Use `--cpus` and `--runs` to change the CPU limit and the
 number of builds.
+
+`match_benchmark.py` saves its measurements in `data/match/benchmark.json`.
 
 To record a run, copy that file to
 [`benchmarks/`]({{ site.repo }}/tree/master/benchmarks) and add a row to the tables above.

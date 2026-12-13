@@ -149,6 +149,17 @@ The units of the catalog columns are stored in the `numpy` array `colunits`
  'arcsec' 'arcsec' 'deg' 'MJD' 'MJD']
 ```
 
+## How to match a list of objects against catalogs?
+
+`match_objects` finds, for each of your objects, its nearest source in each catalog (or all of them, with `nearest=False`), for all the objects at once. See [Match objects](docs/src/match-objects.md).
+
+```python
+>>> result = catsHTM.match_objects(ra, dec, ['GLADEplus', 'GAIAEDR3'], radius=10, coord_units='deg')
+>>> result['GLADEplus']['dist']   # arcsec; also 'object', 'n_within' and every catalog column
+```
+
+It replaces `sources_match`, which is deprecated.
+
 ## How to cross-match two catalogs with ``catsHTM``?
 
 First, you need to specify the path to the directory where the HDF5 formatted catalogs where downloaded (default is `./data`). This will only work if you have previously downloaded the catalogs in HDF5 format (in order to download them, see section on ['How to obtain the formatted catalogs'](https://github.com/maayane/catsHTM#how-to-make-a-cone-search-with-catshtm)):

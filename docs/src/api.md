@@ -18,9 +18,17 @@ from the [registry](/add-a-catalog/) when not given. See
 For each source in catalog 1, find the nearest source in catalog 2 within
 `Search_radius` arcsec. See [Cross-match](/crossmatch/).
 
+### `match_objects(ra, dec, catalogs, radius, *, coord_units, nearest=True, catalogs_dir=None, fetch=False, mirror_root=None, verify_tls=True)`
+
+For each object, the nearest source within `radius` arcsec in each catalog, or all of
+them with `nearest=False`. `coord_units` is `"deg"` or `"rad"`; `radius` is one number
+or a `{catalog: radius}` dict. Returns `{catalog: structured array}`. See
+[Match objects](/match-objects/).
+
 ### `sources_match(CatName, Cat, SearchRadius_arcs=2, catalog_dir=None)`
 
-Match an in-memory array of positions against a catalog.
+Deprecated: use `match_objects`. Match an in-memory array of positions against a
+catalog.
 
 ### `search_htm_ind(...)` · `htm_search_cone(...)`
 
