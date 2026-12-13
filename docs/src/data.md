@@ -28,9 +28,10 @@ cat, colcell, colunits = catsHTM.cone_search(
 ```
 
 A single cone search typically pulls a ~2 MB index plus one ~20 MB trixel — not
-the whole catalog. Built-in catalogs (`GLADEplus`, `GAIAEDR3`, `WISE`, …) know
-their mirror location; for your own, set `base_url` on the
-[`Catalog`](/add-a-catalog/) descriptor.
+the whole catalog. Built-in catalogs know their mirror location: every catalog on
+[wao-data's list](https://wao-data.org/catsHTM/catsHTM_catalogs.html) is built in, and
+the [README]({{ site.repo }}#what-are-the-available-catalogs) lists them all. For your
+own, set `base_url` on the [`Catalog`](/add-a-catalog/) descriptor.
 
 ### Options
 

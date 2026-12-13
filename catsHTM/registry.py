@@ -126,7 +126,7 @@ _LEGACY_DIRS = {
     "GALEXAIS": "GALEX/DR6Plus7",  # the name of its files on wao-data
     "HSCv2": "HST/HSCv2",
     "IPHAS": "IPHAS/DR2",
-    "NEDz": "NED/20180502",
+    "NEDz": "NED/20260512",  # NED/20180502, with other columns, up to 0.5.0
     "SDSSDR10": "SDSS/DR10",
     "SDSSoffset": "SDSS/DR14offset",
     "SpecSDSS": "SpecSDSS/DR14",
@@ -138,6 +138,38 @@ _LEGACY_DIRS = {
     "VSTkids": "VST/KiDS/DR3",
     "ztfSrcLCDR1": "./ZTF/SrcLCDR1",
     "ztfDR1var": "./ZTF/ztfDR1var",
+}
+
+# Catalogs added since, from wao-data's catalog page (2026-12-13), and three that
+# wao-data serves without listing them there (AAVSO_VSX, CRTS_per_var, WDEDR3maincat):
+# name -> its folder on wao-data, also used as its local directory.
+_WAO_DATA_DIRS = {
+    "AAVSO_VSX": "AAVSO_VSX",
+    "CRTS_per_var": "CRTS_per_var",
+    "DECaLS10": "DECaLS/DR10",
+    "DESIdr1zpix": "DESI/dr1",
+    "EuclidDR1": "EuclidDR1",
+    "EuclidDR1deep": "EuclidDR1deep",
+    "ForcedPhotList": "ForcedPhotList",
+    "GAIADR3": "GAIA/DR3",
+    "GAIADR3extraGal": "GAIA/DR3extraGal",
+    "GAIADR3spec": "GAIA/DR3spec",
+    "GAIADR3var": "GAIA/DR3var",
+    "GAIADR4": "GAIA/DR4",
+    "GAIADR419": "GAIA/DR4_19",
+    "GAIADR4slim": "GAIA/DR4slim",
+    "GAIADR4spec": "GAIA/DR4spec",
+    "GLADEp": "GLADE/v1",
+    "LoTSS_DR3": "LOFAR",
+    "MergedCat": "MergedCat/V2",
+    "PS1DR2": "PS1/DR2",
+    "QSO1M": "QSO/Flesch2021",
+    "SpecSDSSDR17": "SpecSDSS/DR17",
+    "URAT1": "URAT1",
+    "VLASSep1": "VLASS/ep1",
+    "WDEDR3": "WD/WDEDR3",
+    "WDEDR3maincat": "WD/WDEDR3v1",
+    "unWISE": "unWISE",
 }
 
 # Legacy whitelist that mapped a name to itself (directory == name).
@@ -189,6 +221,8 @@ def _seed_builtins() -> None:
         register(Catalog(name=name, cat_dir=directory))
     for name in _LEGACY_PASSTHROUGH:
         register(Catalog(name=name))
+    for name, directory in _WAO_DATA_DIRS.items():
+        register(Catalog(name=name, cat_dir=directory))
     register(Catalog(name="PS1", base_url="PS1/DR1"))  # kept in plain PS1/ locally
     for cat in _BUILTIN_SCIENCE:
         register(cat)

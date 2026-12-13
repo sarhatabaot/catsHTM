@@ -52,6 +52,40 @@ def get_CatDir(CatName):
     return registry.catalog_dir(CatName)
 
 
+def _cell_text(cell):
+    """The text in one entry of a MATLAB cell array, however it was read."""
+    while isinstance(cell, np.ndarray):
+        if cell.size == 0:
+            return ""
+        cell = cell.flat[0]
+    return cell.decode() if isinstance(cell, bytes) else str(cell)
+
+
+def _colcell_lists(mat):
+    """Column names and units from a loaded ``<cat>_htmColCell.mat``, as two lists.
+
+    The cell arrays are 1xN in most catalogs, Nx1 in a few (Cosmos, TMASSxsc). A
+    missing unit is ``" "``, and so are all of them if the file has none.
+    """
+    names = [_cell_text(c) for c in np.asarray(mat["ColCell"], dtype=object).ravel()]
+    cells = np.asarray(mat.get("ColUnits", []), dtype=object).ravel()
+    units = [_cell_text(c) or " " for c in cells]
+    return names, units + [" "] * (len(names) - len(units))
+
+
+def _read_colcell(path):
+    """Read a ``<cat>_htmColCell.mat``, in MATLAB's v5 or v7.3 format."""
+    try:
+        mat = sio.loadmat(path)
+    except NotImplementedError:  # v7.3, which is HDF5
+        with warnings.catch_warnings():  # it uses parts of numpy that are deprecated
+            warnings.filterwarnings("ignore", category=DeprecationWarning, module="hdf5storage")
+            import hdf5storage  # lazy: only a few catalogs need it
+
+            mat = hdf5storage.loadmat(path)
+    return mat
+
+
 def _build_colcell(Ncol, cfg_columns, mat):
     """Build the (ColCell, ColUnits) name arrays returned by cone_search.
 
@@ -70,14 +104,11 @@ def _build_colcell(Ncol, cfg_columns, mat):
         return ColCell, ColUnits
 
     if mat is not None:
-        if np.shape(mat["ColCell"])[1] > np.shape(mat["ColCell"])[0]:
-            for i in range(min(Ncol, np.shape(mat["ColCell"])[1])):
-                ColCell[i] = str(mat["ColCell"][0, i][0])
-        else:  # rare cases: Cosmos and TMASSxsc
-            for i in range(min(Ncol, np.shape(mat["ColCell"])[0])):
-                ColCell[i] = str(mat["ColCell"][i][0][0])
-        for i in range(min(Ncol, np.shape(mat["ColUnits"])[1])):
-            ColUnits[i] = str(mat["ColUnits"][0, i][0]) if len(mat["ColUnits"][0, i]) > 0 else " "
+        names, units = _colcell_lists(mat)
+        for i in range(min(Ncol, len(names))):
+            ColCell[i] = names[i]
+        for i in range(min(Ncol, len(units))):
+            ColUnits[i] = units[i]
         return ColCell, ColUnits
 
     for i in range(Ncol):
@@ -180,16 +211,7 @@ def cone_search(
         if _store is not None:
             _store.ensure(ColCelFile, required=False)  # best-effort; the mirror may lack it
         if os.path.isfile(colcell_path):
-            try:
-                mat = sio.loadmat(colcell_path)
-            except Exception:
-                if verbose:
-                    print(
-                        f"sio.loadmat did not work for opening {colcell_path}, I am trying hdf5storage.loadmat"
-                    )
-                import hdf5storage  # lazy: only needed for the rare v7.3 .mat fallback
-
-                mat = hdf5storage.loadmat(colcell_path)
+            mat = _read_colcell(colcell_path)
         else:
             warnings.warn(
                 f"catsHTM: no column map for {CatName!r} (descriptor has no columns and {ColCelFile} is "
@@ -417,32 +439,12 @@ def load_HTM_ind(Filename, VarName, catalogs_dir="./data", CatDir=None):
 
 
 def load_colcell(CatDir, CatName):
-    ColCelFile = CatDir + "/" + CatName + "_htmColCell.mat"
-    test = sio.loadmat(ColCelFile)
-    if np.shape(test["ColCell"])[1] < np.shape(test["ColCell"])[0]:
-        Ncol = np.shape(test["ColCell"])[0]
-    else:
-        Ncol = np.shape(test["ColCell"])[1]
-    ColCell = np.empty((Ncol), dtype=object)
-    ColUnits = np.empty((Ncol), dtype=object)
-    if np.shape(test["ColCell"])[1] < np.shape(test["ColCell"])[0]:
-        Ncol = np.shape(test["ColCell"])[0]
-        for i, _j in enumerate(test["ColCell"][:, 0]):
-            ColCell[i] = str(test["ColCell"][i][0][0])
-        for i, _j in enumerate(test["ColUnits"][0, :]):
-            if len(test["ColUnits"][0, i]) > 0:
-                ColUnits[i] = str(test["ColUnits"][0, i][0])
-            else:
-                ColUnits[i] = " "
-    else:
-        Ncol = np.shape(test["ColCell"])[1]
-        for i, _j in enumerate(test["ColCell"][0, :]):
-            ColCell[i] = str(test["ColCell"][0, i][0])
-        for i, _j in enumerate(test["ColUnits"][0, :]):
-            if len(test["ColUnits"][0, i]) > 0:
-                ColUnits[i] = str(test["ColUnits"][0, i][0])
-            else:
-                ColUnits[i] = " "
+    """Column names and units of a catalog, from its ``<cat>_htmColCell.mat``."""
+    names, units = _colcell_lists(_read_colcell(CatDir + "/" + CatName + "_htmColCell.mat"))
+    ColCell = np.empty(len(names), dtype=object)
+    ColUnits = np.empty(len(names), dtype=object)
+    ColCell[:] = names
+    ColUnits[:] = units[: len(names)]
     return ColCell, ColUnits
 
 

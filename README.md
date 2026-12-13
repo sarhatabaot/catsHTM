@@ -333,42 +333,86 @@ Other default parameters, such as the files and datasets naming format, can be e
 
 ## What are the available catalogs?
 
-Currently, the following catalogs are available in this format (alphabetical order; for a list with the number of sources and references see [the catalog list](https://wao-data.org/catsHTM/catsHTM_catalogs.html)):
+All the catalogs on [wao-data's catalog list](https://wao-data.org/catsHTM/catsHTM_catalogs.html) are built in, and can be downloaded as you need them:
 
-* 2MASS (input name: `TMASS`)
-* 2MASSxsc  (input name: `TMASSxsc`) - 2MASS extended source catalog
-* AKARI  (input name: `AKARI`)
-* APASS  (input name: `APASS`) - AAVSO All Sky Photometric Sky Survey (~5.5x10^7 sources)
-* Cosmos (input name: `Cosmos`) - Sources in the Cosmos field
-* DECaLS (input name: `DECaLS`) - DECaLS DR5 release
-* FIRST (input name: `FIRST`) - (~9.5x10^5 sources)
-* GAIA/DR1 (input name: `GAIADR1`) -  (~1.1x10^9 sources).
-* GAIA/DR2 (input name: `GAIADR2`) - NEW! (~1.6x10^9 sources)
-* GAIA/EDR3 (input name: `GAIAEDR3`) - NEW! (~1.8x10^9 sources)
-* GALEX (input name: `GALEXAIS` to download it from wao-data, `GALEX` for older local copies) -  GALAEX/GR6Plus7 (~1.7x10^8 sources).
-* HSC/v2 (input name: `HSCv2`)- Hubble source catalog
-* IPHAS/DR2 (input name: `IPHAS`)
-* NED redshifts (input name: `NEDz`)
-* NVSS (input name: `NVSS`) - (~1.8x10^6 sources)
-* HYPERLEDA (input name: `PGC`)
-* PS1 (input name: `PS1`) - Pan-STARRS (~2.6x10^9 sources; A cleaned version of the PS1 stack catalog; some missing tiles below declination of zero [being corrected])
-* The PTF photometric catalog (input name: `PTFpc`)
-* ROSATfsc (input name: `ROSATfsc`) - ROSAT faint source catalog
-* SDSS/DR10 (input name: `SDSSDR10`)- Primary sources from SDSS/DR10 (last photometric release)
-* SkyMapper DR1 (input name: `SkyMapper`)
-* SpecSDSS/DR14 (input name: `SpecSDSS`) - SDSS spectroscopic catalog
-* Spitzer/SAGE (input name `SAGE`)
-* Spitzer/IRAC (input name `IRACgc`) - Spitzer IRAC galactic center survey
-* UCAC4 (input name: `UCAC4`) - (~1.1x10^8 sources)
-* UKIDSS/DR10 (input name: `UKIDSS`)
-* USNOB1 (not yet available)
-* VISTA/Viking/DR3 (not yet available)
-* VST/ATLAS/DR3 (input name: `VSTatlas`)
-* VST/KiDS/DR3 (input name: `VSTkids`)
-* WISE (input name: `WISE`) - ~5.6x10^8 sources
-* XMM (input name: `XMM`)- 7.3x10^5 sources 3XMM-DR7 (Rosen et al. 2016; A&A 26, 590)
-* ZTF-DR1 stellar variability catalog (input name: `ztfSrcLCDR1`)
-* ZTF-DR1 variable star candidates (input name: `ztfDR1var`)
+| Input name | Catalog | Sources | Reference |
+|---|---|---|---|
+| `AKARI` | AKARI mid IR all-sky catalog | 870,973 | Ishihara et al. 2010 |
+| `APASS` | AAVSO Photometric All Sky Survey (APASS) DR9 | 55,395,425 | Henden et al. 2015 |
+| `Cosmos` | COSMOS multi band photometry | 438,226 | Capak et al. 2007 |
+| `DECaLS10` | The DESI Legacy Imaging Surveys Data Release 10 | 2,823,727,762 | Dey et al. 2019 |
+| `DESIdr1zpix` | DESI DR1 zpix with non-NaN redshift | 23,064,432 | DESI Collaboration 2025 (DR1) |
+| `EuclidDR1` | Euclid DR1 Wide Survey MER catalog (VIS, Y, J, H fluxes, shape, flags) with PHZ and SPE classification and SPE redshift (for reliable z use SPE_zProb>=0.99) | 888,152,165 | Euclid Collaboration 2026 (DR1) |
+| `EuclidDR1deep` | Euclid DR1 Deep Fields MER catalog, same columns as EuclidDR1 (for reliable z use SPE_zProb>=0.99) | 51,820,952 | Euclid Collaboration 2026 (DR1) |
+| `FIRST` | The FIRST 21cm radio survey catalog | 946,432 | Helfand et al. 2015 |
+| `ForcedPhotList` | A merge of GAIA WD catalog + AGN + CVs from SIMBAD + FRBs (localization <1.5 arcsec) | 4,169,613 |  |
+| `GAIADR1` | GAIA-DR1 catalog | 1,142,679,769 | Gaia collaboration et al. 2016 |
+| `GAIADR2` | GAIA-DR2 catalog | 1,692,968,445 | Gaia collaboration et al. 2018 |
+| `GAIADR3` | GAIA-DR3 catalog | 1,811,709,771 | Gaia collaboration et al. 2022 |
+| `GAIADR3extraGal` | GAIA-DR3 galaxy candidates | 4,842,342 | Gaia collaboration et al. 2022 |
+| `GAIADR3spec` | GAIA-DR3 catalog / low resolution spectra / 30M; FCONT = Gaia neighbor light within 30" in a 7.5" aperture, as a fraction of the star's own light | 34,468,213 | Gaia collaboration et al. 2022 |
+| `GAIADR3var` | GAIA-DR3 catalog / variable sources | 9,976,881 | Gaia collaboration et al. 2022 |
+| `GAIADR4` | GAIA-DR4 catalog / gaia_source, 2.0B sources, all numeric columns (131), epoch J2017.5; source_id split into hi/lo 32-bit halves | 2,000,033,276 | Gaia collaboration 2026 (Gaia DR4) |
+| `GAIADR419` | GAIA-DR4 catalog / G<19 subset of GAIADR4 (574M sources, 131 columns) | 573,793,634 | Gaia collaboration 2026 (Gaia DR4) |
+| `GAIADR4slim` | GAIA-DR4 catalog / 16 columns of GAIADR4 (astrometry, G/BP/RP, ruwe, RV, source_id), all 2.0B sources | 2,000,033,276 | Gaia collaboration 2026 (Gaia DR4) |
+| `GAIADR4spec` | GAIA-DR4 catalog / low resolution XP spectra sampled at 336-1020 nm every 2 nm (GaiaXPy), G<16, 77M; same layout as GAIADR3spec except cols 3-6 (exact source_id in three 21-bit parts, G); FCONT (col 701) from GAIADR4 neighbors | 76,751,751 | Gaia collaboration 2026 (Gaia DR4) |
+| `GAIAEDR3` | GAIA-EDR3 catalog | 1,811,709,771 | Gaia collaboration et al. 2021 |
+| `GALEXAIS` | Revised catalog of GALEX Ultraviolet Sources | 82,992,088 | Bianchi et al. 2017 |
+| `GLADEp` | GLADE+ galaxy and quasar catalog (glade.elte.hu) | 23,181,750 | Dalya et al. 2021 |
+| `IPHAS` | INT Photometric Hα Survey of the Northern Galactic Plane (IPHAS DR2) | 205,773,220 | Barentsen et al. 2014 |
+| `IRACgc` | Spitzer IRAC galactic center catalog | 1,065,565 | Ramírez et al 2008 |
+| `LoTSS_DR3` | The LOFAR Two-metre Sky Survey: Third Data Release | 13,667,877 | Shimwell et al. 2026 |
+| `MergedCat` | Merged catalog | 8,472,141,688 | Ofek et al. (in prep.) |
+| `NEDz` | NED objects with a redshift, as of 2026-05-12 | 11,170,980 | Helou et al. 1991 |
+| `NVSS` | NVSS 21cm radio source catalog | 1,773,486 | Condon et al. 1998 |
+| `PGC` | The HYPERLEDA catalog of galaxies | 983,263 | Paturel et al. 2003 |
+| `PS1` | The Pan-STARRS DR1 catalog | 2,612,438,308 | Chambers et al. 2016 |
+| `PS1DR2` | The Pan-STARRS release 1 (PS1) DR2 catalog | 1,868,014,414 | Magnier et al. 2020 |
+| `PTFpc` | The PTF photometric catalog | 21,167,679 | Ofek et al. 2012 |
+| `QSO1M` | QSO 1M catalog | 1,573,824 | Flesch et al. 2021 |
+| `ROSATfsc` | The ROSAT faint source catalog | 105,924 | Voges et al. 2000 |
+| `SAGE` | Spitzer SAGE (LMC+SMC survey) catalog | 9,094,829 | Meixner et al. 2006 |
+| `SDSSDR10` | SDSS-DR10 source catalog | 447,279,862 | Alam et al. 2015 |
+| `SDSSoffset` | SDSS-DR14 source catalog with color offsets | 164,003,158 | Alam et al. 2015 |
+| `SkyMapper` | SkyMapper DR1 catalog (to magnitude 19) | 285,159,192 | Wolf et al. 2018 |
+| `SpecSDSS` | SDSS-DR14 spectroscopic catalog | 4,311,570 | Abolfathi et al. 2018 |
+| `SpecSDSSDR17` | SDSS-DR17 spectroscopic catalog | 5,801,200 | Abdurrouf et al. 2022 |
+| `TMASS` | 2MASS catalog | 470,992,968 | Cutri et al. 2003 |
+| `TMASSxsc` | 2MASS extended source catalog | 1,647,599 | Cutri et al. 2003 |
+| `UCAC4` | The UCAC-4 astrometric catalog | 113,780,093 | Zacharias et al. 2013 |
+| `UKIDSS` | UKIDSS-DR9 Large Area Survey | 79,333,515 | Lawrence et al. 2007 |
+| `unWISE` | The unWISE catalog | 2,214,716,847 | Schlafly et al. 2019 |
+| `URAT1` | The First U.S. Naval Observatory Robotic Astrometric Telescope Catalog | 227,147,038 | Zacharias et al. 2015 |
+| `VISTAviking` | The VISTA Kilo-degree Infrared Galaxy (VIKING) Survey | 34,360,912 | Edge et al. 2013 |
+| `VLASSep1` | The VLASS radio survey / epoch 1 | 3,381,277 | Gordon et al. 2021 |
+| `VSTatlas` | The VLT Survey Telescope ATLAS | 106,556,499 | Shanks et al. 2015 |
+| `VSTkids` | The third data release of the Kilo-Degree Survey (KiDS DR3) | 48,735,820 | de Jong et al. 2017 |
+| `WDEDR3` | GAIA-EDR3 WD catalog | 1,280,266 | Gentile Fusillo et al. 2021 |
+| `WDEDR3maincat` | GAIA-EDR3 WD catalog, all columns | 1,280,266 | Gentile Fusillo et al. 2021 |
+| `WISE` | The WISE IR catalog | 563,908,072 | Cutri et al. 2012 |
+| `XMM` | The XMM-Newton serendipitous survey (3XMM-DR7) | 727,790 | Traulsen et al. 2019 |
+
+These are also built in, and on wao-data, though not on its list:
+
+| Input name | Catalog | Note |
+|---|---|---|
+| `AAVSO_VSX` | AAVSO International Variable Star Index (VSX) | |
+| `CRTS_per_var` | Catalina Real-Time Transient Survey periodic variables | |
+| `GLADEplus` | GLADE+ galaxy catalog | Another build of `GLADEp`, with the GLADE and PGC numbers and the object type |
+| `DECaLS` | DECaLS DR5 | |
+| `HSCv2` | Hubble Source Catalog v2 | |
+| `ztfSrcLCDR1` | Where each ZTF DR1 source's light curve is in the light-curve files | The light-curve files themselves are not on wao-data |
+| `ztfDR1var` | ZTF DR1 variable star candidates | wao-data lacks 200 of its 256 files |
+
+`GALEX` is the name of older local copies of `GALEXAIS`. `NOAO` is not on wao-data.
+
+Up to version 0.5.0, `NEDz` was the copy of 2018-05-02: 7,154,168 sources, with the columns RA, Dec, ObjType, Velocity, z, RedshiftType, Mag and Filter. The 2026 copy has RA, Dec, z, zunc and PretypeCode, so code that reads its columns by number needs updating. To keep using the 2018 copy, which is still on wao-data:
+
+```python
+from catsHTM.registry import Catalog, register
+
+register(Catalog(name="NEDz", cat_dir="NED/20180502"))
+```
 
 ## How to create a catalog from your own table?
 
@@ -418,7 +462,7 @@ in the group `catshtm.catalogs` pointing at a callable that returns one or more
 
 The routine `read_ztf_HDF_matched` allows access the catalogs presented in Ofek et al 2020.
 
-The path to the directory where the HDF5 formatted light curves where downloaded needs to be specified first (default is `.`).
+The path to the directory where the HDF5 formatted light curves where downloaded needs to be specified first (default is `.`). These light-curve files (`ztfLCDR1_<field>.hdf5`) are not on wao-data, so you need a copy of your own.
 
 The other arguments of the routine are (1) the ZTF field number, (2) an array with the [start end] lines to read. The lines for a given source are available in I1 and I2 in the `ztfSrcLCDR1` catsHTM catalog.
 

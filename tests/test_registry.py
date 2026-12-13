@@ -86,3 +86,23 @@ def test_load_plugins_registers_good_and_survives_broken(monkeypatch):
         assert registry.catalog_dir("PLUGINCAT") == "plug/dir"
     finally:
         registry._REGISTRY.pop("PLUGINCAT", None)
+
+
+@pytest.mark.parametrize(
+    ("name", "directory"),
+    [
+        ("GAIADR3", "GAIA/DR3"),
+        ("GAIADR3var", "GAIA/DR3var"),
+        ("GAIADR3spec", "GAIA/DR3spec"),
+        ("QSO1M", "QSO/Flesch2021"),
+        ("GLADEp", "GLADE/v1"),
+        ("LoTSS_DR3", "LOFAR"),
+        ("WDEDR3maincat", "WD/WDEDR3v1"),
+        ("AAVSO_VSX", "AAVSO_VSX"),
+        ("NEDz", "NED/20260512"),
+    ],
+)
+def test_wao_data_catalogs_are_built_in(name, directory):
+    # Their folders on wao-data differ from their names, or they would warn as unknown.
+    assert registry.is_registered(name)
+    assert registry.catalog_dir(name) == directory
