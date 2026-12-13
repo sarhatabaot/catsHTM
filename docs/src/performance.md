@@ -110,8 +110,8 @@ sources, each moved by about 4″, matched against wao-data's NVSS on the local 
 
 | Run | Radius | `match_objects` | Cone searches | Objects with a match |
 |---|---|---|---|---|
-| [2026-12-13]({{ site.repo }}/blob/master/benchmarks/match-objects-2026-12-13.json), work machine | 10″ | **2.1 s** | 50 s | 19,757 |
-| same | 60″ | **2.2 s** | 54 s | 31,531 |
+| [2026-12-13]({{ site.repo }}/blob/master/benchmarks/match-objects-2026-12-13.json), work machine | 10″ | **2.0 s** | 48 s | 19,757 |
+| same | 60″ | **2.0 s** | 54 s | 31,531 |
 
 `match_objects` times are the median of three runs. For every object, its matches were
 the same as its cone search returned, and its nearest match the closest of those.
@@ -125,7 +125,7 @@ the same as its cone search returned, and its nearest match the closest of those
 | Disk | NVMe SSD |
 | Limits | 2 CPUs, 6 GB of memory, low priority |
 | Software | Python 3.13.11, NumPy 2.5.1, h5py 3.16.0, Astropy 8.0.3, pandas 3.1.2 |
-| catsHTM-py | commits `8685588` (FIRST) and `79700c0` (NVSS), with the same builder; the other runs were just after `c650f45` |
+| catsHTM-py | commits `8685588` (FIRST) and `79700c0` (NVSS), with the same builder; the other builds were just after `c650f45`; matching objects at `d83693d` |
 
 The machine was also in use for other work. A build is mostly single-threaded and used
 about 1.1 CPUs on average, so the 2-CPU limit probably made little difference.
