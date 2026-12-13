@@ -103,6 +103,26 @@ keeps in memory only while there is room. Each time, all 2 billion values were r
 and matched, every source was in the right trixel, and 1,500 cone searches found their
 source.
 
+## Matching objects
+
+[`match_objects`](/match-objects/) against a loop of cone searches, for 50,000 FIRST
+sources, each moved by about 4″, matched against wao-data's NVSS on the local disk:
+
+| Run | Radius | `match_objects` | Cone searches | Objects with a match |
+|---|---|---|---|---|
+| [2026-12-13, small radii]({{ site.repo }}/blob/master/benchmarks/match-objects-2026-12-13-small-radii.json), work machine | 1″ | **1.9 s** | 38 s | 445 |
+| same | 3″ | **1.8 s** | 40 s | 3,604 |
+| [2026-12-13]({{ site.repo }}/blob/master/benchmarks/match-objects-2026-12-13.json), work machine | 10″ | **2.0 s** | 48 s | 19,757 |
+| same | 60″ | **2.0 s** | 54 s | 31,531 |
+
+`match_objects` times are the median of three runs. For every object, its matches were
+the same as its cone search returned, and its nearest match the closest of those.
+
+Most of the time goes to finding and reading the trixels, so it hardly depends on the
+radius. Few objects match at 1″ because each was moved by about 4″ from its FIRST
+source; the larger radii test the matching itself more, with more sources in each
+circle.
+
 ## Machines
 
 | | Work machine |
@@ -112,7 +132,7 @@ source.
 | Disk | NVMe SSD |
 | Limits | 2 CPUs, 6 GB of memory, low priority |
 | Software | Python 3.13.11, NumPy 2.5.1, h5py 3.16.0, Astropy 8.0.3, pandas 3.1.2 |
-| catsHTM-py | commits `8685588` (FIRST) and `79700c0` (NVSS), with the same builder; the other runs were just after `c650f45` |
+| catsHTM-py | commits `8685588` (FIRST) and `79700c0` (NVSS), with the same builder; the other builds were just after `c650f45`; matching objects at `d83693d` |
 
 The machine was also in use for other work. A build is mostly single-threaded and used
 about 1.1 CPUs on average, so the 2-CPU limit probably made little difference.
@@ -125,12 +145,15 @@ From a clone of the [repository]({{ site.repo }}):
 uv run --frozen scripts/baseline.py first
 uv run --frozen scripts/baseline.py nvss
 uv run --frozen scripts/large_build.py    # needs 40 GB of disk
+uv run --frozen scripts/match_benchmark.py
 ```
 
 The first run downloads about 200 MB for each survey; after that, the first two take a
 minute or two each. Every script reports an error if any check fails, and saves every measurement in
 `data/<catalog>/baseline.json`. Use `--cpus` and `--runs` to change the CPU limit and the
 number of builds.
+
+`match_benchmark.py` saves its measurements in `data/match/benchmark.json`.
 
 To record a run, copy that file to
 [`benchmarks/`]({{ site.repo }}/tree/master/benchmarks) and add a row to the tables above.

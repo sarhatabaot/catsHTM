@@ -6,6 +6,7 @@ Extracted from the historical script.py monolith (behaviour unchanged).
 import math
 import os
 import time
+import warnings
 
 import numpy as np
 import tqdm
@@ -35,8 +36,15 @@ def sources_match(CatName, Cat, SearchRadius_arcs=2, catalog_dir=None):
             -
             - Optionnal:-Radius [arcsec]: default is 2 arcsec
     By : Maayane Soumagnac (original Matlab function by Eran Ofek)            Oct 2020
-    Output  :"""
+    Output  :
 
+    Deprecated: use match_objects, which also suits objects spread over the sky."""
+    warnings.warn(
+        "catsHTM: sources_match is deprecated and will be removed in a future major version. "
+        "Use match_objects(ra, dec, CatName, radius, coord_units='rad') instead.",
+        FutureWarning,
+        stacklevel=2,
+    )
     Rad = 180.0 / math.pi
     SearchRadius_rad = SearchRadius_arcs / (
         Rad * 3600

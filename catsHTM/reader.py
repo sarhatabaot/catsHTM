@@ -291,6 +291,20 @@ def search_sortedlat(Cat, Long, Lat, Radius):
     return Ind
 
 
+def _load_index(index_path, VarName, verbose=False):
+    """The array in a catalog's index file, loaded once per process (see ``d``)."""
+    # By full path, not name: copies of a catalog in several places have different
+    # indexes. Check for the key, not `in d.values()`, which would compare arrays.
+    cache_key = (os.path.realpath(index_path), VarName)
+    if cache_key not in d:
+        if verbose:
+            print(f"I have not seen the index file corresponding to {VarName} yet")
+        d[cache_key] = class_HDF5.HDF5(index_path).load(VarName, numpy_array=True)
+    elif verbose:
+        print(f"I have already loaded the index file corresponding to {VarName}")
+    return d[cache_key]
+
+
 def search_htm_ind(Filename, Long, Lat, Radius, path, VarName=None, CatDir=None, verbose=False):
     """Description: wrapper of htm_search_cone, which select from the vector outputed by htm_search_cone only the
     triangles where there are actually sources.
@@ -303,21 +317,7 @@ def search_htm_ind(Filename, Long, Lat, Radius, path, VarName=None, CatDir=None,
         cat_name = Filename.split("_")[0]
         VarName = cat_name + "_HTM"
 
-    index_path = path + "/" + CatDir + "/" + Filename
-    # By full path, not name: copies of a catalog in several places have different
-    # indexes. Check for the key, not `in d.values()`, which would compare arrays.
-    cache_key = (os.path.realpath(index_path), VarName)
-    if cache_key not in d:
-        if verbose:
-            print(f"I have not seen the index file corresponding to {VarName} yet")
-        DataHTM_indexfile = class_HDF5.HDF5(index_path).load(
-            VarName, numpy_array=True
-        )  # load the indexfile content
-        d[cache_key] = DataHTM_indexfile
-    else:
-        if verbose:
-            print(f"I have already loaded the index file corresponding to {VarName}")
-        DataHTM_indexfile = d[cache_key]
+    DataHTM_indexfile = _load_index(path + "/" + CatDir + "/" + Filename, VarName, verbose)
 
     ID = htm_search_cone(
         DataHTM_indexfile, Long, Lat, Radius
