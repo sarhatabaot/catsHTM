@@ -78,6 +78,19 @@ def catalogs():
 
 A broken plugin emits a warning rather than breaking `import catsHTM`.
 
+## Use another copy of a built-in catalog
+
+Registering a catalog under a built-in name replaces the built-in one. For example,
+`NEDz` is the copy of 2026-05-12 since version 0.6.0. The copy of 2018-05-02, which has
+other columns (RA, Dec, ObjType, Velocity, z, RedshiftType, Mag, Filter), is still on
+wao-data. To keep using it:
+
+```python
+from catsHTM.registry import Catalog, register
+
+register(Catalog(name="NEDz", cat_dir="NED/20180502"))
+```
+
 ## Inspecting the registry
 
 ```python
