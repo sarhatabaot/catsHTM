@@ -20,7 +20,7 @@ from . import xmatch as _xmatch
 from . import ztf as _ztf
 from .builder import create_catalog  # noqa: F401
 from .download import download_catalog  # noqa: F401
-from .locations import locate, set_locations  # noqa: F401
+from .locations import clear_downloads, locate, set_locations  # noqa: F401
 from .reader import *  # noqa: F401,F403
 
 # Non-public helpers historically reachable as catsHTM.script.<name> (and used by
@@ -45,5 +45,5 @@ __all__ = (
     + list(_xmatch.__all__)
     + list(_ztf.__all__)
     + ["simplify_list", "simplify2", "simplify3", "download_catalog", "create_catalog"]
-    + ["set_locations", "locate"]
+    + ["set_locations", "locate", "clear_downloads"]
 )

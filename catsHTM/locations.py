@@ -11,9 +11,9 @@ from dataclasses import dataclass
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from . import registry, store
+from . import registry, store, versions
 
-__all__ = ["set_locations", "locate", "CatalogLocation"]
+__all__ = ["set_locations", "locate", "clear_downloads", "CatalogLocation"]
 
 DEFAULT_DIR = "./data"
 DEFAULT_CACHE = "~/.cache/catsHTM"
@@ -66,6 +66,27 @@ def locate(name: str, *, verify_tls: bool = True) -> CatalogLocation:
     if not _has(catalogs_dir, cat):
         raise FileNotFoundError(f"catsHTM: no catalog {name!r} in {directory}")
     return CatalogLocation(name, directory, None if files is None else files.base_url)
+
+
+def clear_downloads(name: str, catalogs_dir=None) -> int:
+    """Delete the downloaded files of the catalog ``name``, and return how many.
+
+    They are deleted from ``catalogs_dir`` or, by default, from the download folders of
+    the servers in :func:`set_locations`, or ``./data`` if no locations are set. Only
+    files that were downloaded by version 0.5 or later are deleted.
+    """
+    from . import reader  # which imports this module
+
+    if catalogs_dir is not None or not _locations:
+        folders = [Path(DEFAULT_DIR if catalogs_dir is None else catalogs_dir)]
+    else:
+        folders = [_download_dir(loc) for loc in _locations if not isinstance(loc, Path)]
+    directory = registry.get(name).directory
+    deleted = sum(versions.clear(folder / directory) for folder in folders)
+    store._unchanged.clear()
+    store._published.clear()
+    reader.clear_index_cache()
+    return deleted
 
 
 def resolve(name, catalogs_dir=None, *, fetch=False, mirror_root=None, **store_options):

@@ -43,6 +43,11 @@ to `cache_dir`.
 Which copy of a catalog searches use. Returns an object with the `directory` its files
 are in, and the `url` they are downloaded from (`None` if it is in one of your folders).
 
+### `clear_downloads(name, catalogs_dir=None)`
+
+Delete the downloaded files of a catalog, to download its latest version. Returns how
+many were deleted. Files from catsHTM 0.4.1 or earlier, and your own, are kept.
+
 ## Downloading data
 
 ### `download_catalog(name, catalogs_dir=None, *, mirror_root=None, verify_tls=True, attempts=6, progress=True)`

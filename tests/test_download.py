@@ -40,7 +40,7 @@ def test_download_catalog_fetches_index_mat_and_trixels(serve_dir, tmp_path):
                 progress=False,
             )
         assert count == 3  # index + .mat + one trixel file
-        got = sorted(p.name for p in (cache / "MINI").iterdir())
+        got = sorted(p.name for p in (cache / "MINI").glob("MINI*"))
         assert got == ["MINI_htm.hdf5", "MINI_htmColCell.mat", "MINI_htm_000000.hdf5"]
 
         # resumable: a second run finds everything cached and downloads nothing new

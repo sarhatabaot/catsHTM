@@ -12,7 +12,7 @@ import shutil
 import tempfile
 from pathlib import Path
 
-from . import catalog_input, external, files, htm, reader, registry
+from . import catalog_input, external, files, htm, reader, registry, versions
 
 __all__ = ["create_catalog"]
 
@@ -140,7 +140,9 @@ def _check_target(target, name, overwrite):
         raise FileExistsError(f"{target} already exists; pass overwrite=True to replace it")
     if target.is_symlink() or not target.is_dir():
         raise FileExistsError(f"{target} is not a plain directory; not replacing it")
-    ours = re.compile(rf"{re.escape(name)}_htm(_\d{{6,}}\.hdf5|\.hdf5|ColCell\.mat)")
+    ours = re.compile(
+        rf"{re.escape(name)}_htm(_\d{{6,}}\.hdf5|\.hdf5|ColCell\.mat)|{re.escape(versions.LOG)}"
+    )
     foreign = sorted(p.name for p in target.iterdir() if not ours.fullmatch(p.name) or p.is_dir())
     if foreign:
         raise FileExistsError(
