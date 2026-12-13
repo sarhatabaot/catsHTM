@@ -1,16 +1,19 @@
 """HTM geometry for building catalogs: the triangle tree and source assignment.
 
-Ported from AstroPack (``catsHTM.saveHTMIndexFast`` / ``computeHTMPolesVec``), so
-node numbers match catalogs built in MATLAB. A level-L tree has L rounds of
+Ported from AstroPack (``catsHTM.saveHTMIndexFast`` / ``computeHTMPolesVec``), with
+its arithmetic, so node numbers and poles match catalogs built in MATLAB. A level-L tree has L rounds of
 triangles: the 8 roots are level 1, and the ``8 * 4**(L-1)`` triangles of the last
 round are the leaves. Nodes are numbered from 1 across all rounds, roots first.
 
-``celestial.htm_build`` is not used here: its ``PolesCoo`` values are wrong.
+``celestial.htm_build`` builds the same tree, with a Python object per triangle:
+``leaf_corners`` gives the same corners, without building it.
 """
 
 from __future__ import annotations
 
 import numpy as np
+
+from . import celestial
 
 # The index file stores node numbers as float32, exact only up to 2**24. A level-12
 # tree has 44.7 million nodes.
@@ -77,24 +80,47 @@ def unit_vectors(ra, dec) -> np.ndarray:
 
 
 def _lon_lat(vec):
-    """Longitude in [0, 2pi) and latitude [rad] of vectors of any length."""
-    lon = np.arctan2(vec[..., 1], vec[..., 0])
-    lon = np.where(lon < 0, lon + 2 * np.pi, lon)
-    return lon, np.arctan2(vec[..., 2], np.hypot(vec[..., 0], vec[..., 1]))
+    """Longitude in [0, 2pi) and latitude [rad] of vectors of any length, with the
+    arithmetic of AstroPack's ``celestial.coo.cosined2coo``."""
+    x, y, z = vec[..., 0], vec[..., 1], vec[..., 2]
+    lon = np.arctan2(y, x)
+    lon = np.where(lon < 0, 2 * np.pi + lon, lon)
+    sll = np.sqrt(x**2 + y**2)
+    with np.errstate(divide="ignore", invalid="ignore"):  # sll == 0 at the poles
+        lat = np.where(sll != 0, np.arctan(z / sll), np.sign(z) * np.pi / 2)
+    return lon, lat
 
 
 def _normalize(vec):
-    return vec / np.linalg.norm(vec, axis=-1, keepdims=True)
+    # As AstroPack's celestial.htm.gc_mid_section
+    return vec / np.sqrt(np.sum(vec**2, axis=-1, keepdims=True))
+
+
+def _root_lon_lat() -> np.ndarray:
+    quarter = np.pi / 2
+    north = [[(i, 0), (i + 1, 0), (i, 1)] for i in range(4)]
+    south = [[(i, 0), (i, -1), (i + 1, 0)] for i in range(4)]
+    return quarter * np.array(north + south, dtype=float)
 
 
 def root_vertices() -> np.ndarray:
     """Corners of the 8 root triangles (4 northern, then 4 southern), ``(8, 3, 3)``:
     triangle, corner, xyz."""
-    quarter = np.pi / 2
-    north = [[(i, 0), (i + 1, 0), (i, 1)] for i in range(4)]
-    south = [[(i, 0), (i, -1), (i + 1, 0)] for i in range(4)]
-    lon_lat = quarter * np.array(north + south, dtype=float)
+    lon_lat = _root_lon_lat()
     return unit_vectors(lon_lat[..., 0], lon_lat[..., 1])
+
+
+def leaf_corners(level: int) -> np.ndarray:
+    """Longitude and latitude [rad] of the corners of the leaves, in node order,
+    ``(n, 3, 2)``: leaf, corner, lon/lat. The same numbers as the ``coo`` of
+    ``celestial.htm_build`` and AstroPack's ``celestial.htm.htm_build``."""
+    check_level(level)
+    if level == 1:
+        return _root_lon_lat()  # htm_build keeps the roots' corners as given
+    vertices = root_vertices()
+    for _ in range(level - 1):
+        vertices = subdivide(vertices)
+    return np.stack(_lon_lat(vertices), axis=-1)
 
 
 def subdivide(vertices: np.ndarray) -> np.ndarray:
@@ -113,27 +139,29 @@ def subdivide(vertices: np.ndarray) -> np.ndarray:
 def pole_vectors(vertices: np.ndarray) -> np.ndarray:
     """Unit poles of each triangle's three sides, pointing into the triangle,
     ``(n, 3, 3)``: triangle, side, xyz."""
+    return _normalize(_poles(vertices))
+
+
+def _poles(vertices):
+    """The poles as AstroPack's ``computeHTMPolesVec`` computes them: not of unit
+    length, which leaves their longitude and latitude unchanged."""
     out = np.empty_like(vertices)
     for start in range(0, len(vertices), _BATCH):
         part = slice(start, start + _BATCH)
-        out[part] = _pole_vectors(vertices[part])
+        out[part] = _side_poles(vertices[part])
     return out
 
 
-def _pole_vectors(vertices):
+def _side_poles(vertices):
     # Order the corners by position angle around the centroid, so that the cross
     # product of consecutive corners always points inward.
     lon, lat = _lon_lat(vertices)
-    cen_lon, cen_lat = (c[:, None] for c in _lon_lat(vertices.mean(axis=1)))
-    d_lon = cen_lon - lon
-    angle = np.arctan2(
-        np.sin(d_lon) * np.cos(lat),
-        np.sin(lat) * np.cos(cen_lat) - np.cos(lat) * np.sin(cen_lat) * np.cos(d_lon),
-    )
-    angle = np.where(angle < 0, angle + 2 * np.pi, angle)
-    order = np.argsort(angle, axis=1, kind="stable")
+    centroid = (vertices[:, 0] + vertices[:, 1] + vertices[:, 2]) / 3
+    cen_lon, cen_lat = (c[:, None] for c in _lon_lat(centroid))
+    angle = celestial.sphere_dist_ang(cen_lon, cen_lat, lon, lat)[1]
+    order = np.argsort(angle, axis=1, kind="stable")  # MATLAB's sort is stable
     ordered = np.take_along_axis(vertices, order[..., None], axis=1)
-    return _normalize(np.cross(ordered, ordered[:, [1, 2, 0]]))
+    return np.cross(ordered, ordered[:, [1, 2, 0]])
 
 
 def middle_sides(vertices: np.ndarray) -> np.ndarray:
@@ -218,6 +246,6 @@ def build_index(level: int, leaf_counts) -> np.ndarray:
             rows[:, 1] = first_node(this - 1) + np.arange(n) // 4
         if this < level:
             rows[:, 2:6] = first_node(this + 1) + 4 * np.arange(n)[:, None] + np.arange(4)
-        rows[:, 6:12:2], rows[:, 7:12:2] = _lon_lat(pole_vectors(vertices))
+        rows[:, 6:12:2], rows[:, 7:12:2] = _lon_lat(_poles(vertices))
     rows[:, 12] = leaf_counts  # the last round is the leaves
     return table

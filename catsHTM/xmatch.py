@@ -11,7 +11,7 @@ import warnings
 import numpy as np
 import tqdm
 
-from . import celestial, locations
+from . import celestial, htm, locations
 from .reader import (
     Number_of_trixels,
     cone_search,
@@ -319,28 +319,19 @@ def xmatch_2cats(
     if Verbose:
         print("Lmax is", Lmax)  # ok compared with Eran; maximum level between cat1 and cat2
 
-    ####### Create the list of trixel's indexes associated with each level #########
+    ####### The trixels of catalog 1 at its highest level, and their corners #########
+    # The same numbers and order as celestial.htm_build gives, without building the
+    # whole tree: at level 10 that would take minutes and gigabytes.
     print("************** I am building all the trixels relevant to our search **************")
-
-    built_array = celestial.htm_build(Lmax, Verbose=Verbose)
-    HTM = built_array[0]
-    Level = built_array[
-        1
-    ]  # une liste de Lmax dictionnaires, tels que dic['level']=un nombre designant le level (0 pour le level1) et dic['ptr']=un np array des indices des rixels a ce level
-
-    # ('HTM[10920] is',HTM[10920])
-
-    Level1 = Level[
-        L1 - 1
-    ]  # le dictionnaire de Level correspondant au level L1: Level1['Level']=L1-1 et Level1['ptr']= le unumpy array des index des trixesls a ce niveau
-    Level2 = Level[L2 - 1]
+    first1 = htm.first_node(L1)
+    Level1 = {"level": L1 - 1, "ptr": first1 + np.arange(htm.leaf_count(L1))}
+    Corners1 = htm.leaf_corners(L1)  # (trixel, corner, lon/lat), in the order of Level1["ptr"]
     if Verbose:
         print("Level1:", Level1)
-        print("Level2:", Level2)
 
     Nh1 = len(Level1["ptr"])  # the number of trixels in the highest level
     print(f"The number of trixels in the highest level, for {Catname1} is {Nh1}")  # ok
-    Nh2 = len(Level2["ptr"])
+    Nh2 = htm.leaf_count(L2)
     print(f"The number of trixels in the highest level, for {Catname2} is {Nh2}")  # ok
 
     if store2 is not None:
@@ -434,12 +425,11 @@ def xmatch_2cats(
             # Cat 1 is a numpy array with the content of a trixel that contains sources, at the highest level of Catalog1
             # PolesCoo ok
 
-            MeanRa = np.mean(HTM[index_cat1 - 1]["coo"][:, 0])  # le meam Ra de ce trixel
-            MeanDec = np.mean(HTM[index_cat1 - 1]["coo"][:, 1])  # le mean Dec de ce trixel
+            coo = Corners1[index_cat1 - first1]  # the trixel's corners, as htm_build's "coo"
+            MeanRa = np.mean(coo[:, 0])  # le meam Ra de ce trixel
+            MeanDec = np.mean(coo[:, 1])  # le mean Dec de ce trixel
 
-            D = celestial.sphere_dist_fast(
-                MeanRa, MeanDec, HTM[index_cat1 - 1]["coo"][:, 0], HTM[index_cat1 - 1]["coo"][:, 1]
-            )[0]
+            D = celestial.sphere_dist_fast(MeanRa, MeanDec, coo[:, 0], coo[:, 1])[0]
             CircRadius = np.max(D) + Search_radius
             ID2 = celestial.htm_search_cone(HTM2, MeanRa, MeanDec, CircRadius, Ind=[])
             # if Verbose==True:
