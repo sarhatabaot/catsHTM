@@ -199,6 +199,18 @@ def test_xmatch_2cats_matches_brute_force(tmp_path, level1, level2):
 
 
 @pytest.mark.usefixtures("suppress_whitelist_warning")
+def test_xmatch_2cats_does_not_build_the_whole_tree(tmp_path, monkeypatch):
+    """htm_build takes minutes and gigabytes at level 10; the corners are enough."""
+
+    def fail(*args, **kwargs):
+        raise AssertionError("xmatch_2cats called celestial.htm_build")
+
+    monkeypatch.setattr(celestial, "htm_build", fail)
+    cat1, cat2, expected = make_sky()
+    assert run_xmatch(tmp_path, cat1, cat2, 5, 3, radius=2) == expected
+
+
+@pytest.mark.usefixtures("suppress_whitelist_warning")
 def test_xmatch_2cats_wide_radius_across_trixel_edges(tmp_path):
     cat1, cat2, _ = make_sky()
     radius = 7200  # 2 deg: many of the nearest sources lie in another trixel

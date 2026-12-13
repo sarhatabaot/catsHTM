@@ -160,29 +160,37 @@ def cross_fast(A, B):  # TESTED compared with Eran's, ok
     return C.T
 
 
+def sphere_dist_ang(RA_1, Dec_1, RA_2, Dec_2):  # RADIANS!
+    """Distance and position angle from point 1 to point 2, in [0, 2pi), as the first
+    two outputs of AstroPack's celestial.coo.sphere_dist_fast: [Dist, Ang]."""
+    Dist = sphere_distance_fast(RA_1, Dec_1, RA_2, Dec_2)
+    dRA = RA_1 - RA_2
+    with np.errstate(divide="ignore", invalid="ignore"):  # coincident points
+        SinPA = np.sin(dRA) * np.cos(Dec_2) / np.sin(Dist)
+        CosPA = (
+            np.sin(Dec_2) * np.cos(Dec_1) - np.cos(Dec_2) * np.sin(Dec_1) * np.cos(dRA)
+        ) / np.sin(Dist)
+    Ang = np.arctan2(SinPA, CosPA)
+    Ang = np.where(Ang < 0, 2.0 * np.pi + Ang, Ang)
+    return Dist, Ang
+
+
 def polysphere_poles(VertLong, VertLat):
-    """Description: written after the function of same name by Eran. Given a spherical polygone (lattitude and longitude of the vertices),
-    finds the poles (center) of each great circles
+    """Description: written after the function of same name by Eran (AstroPack's
+    celestial.htm.polysphere_poles). Given a spherical polygon (longitudes and latitudes
+    of its vertices), finds the pole of the great circle of each side.
                 Input: - Vector of the longitudes of the vertices
-                       - Vector of the lattitudes of the vertices
+                       - Vector of the latitudes of the vertices
                 Output:- Vector of the poles longitudes
-                       - Vector of the poles lattitudes"""
+                       - Vector of the poles latitudes"""
+    VertLong = np.ravel(VertLong)
+    VertLat = np.ravel(VertLat)
     [CD1, CD2, CD3] = coo2cosined(VertLong, VertLat)
     [CenLong, CenLat] = cosined2coo(np.mean(CD1), np.mean(CD2), np.mean(CD3))
-    PA = sphere_distance_fast(CenLong, CenLat, VertLong, VertLat)[1]
-    SI = np.argsort(PA)
-    VertLong[SI]
-    VertLat[SI]
-    CD1_sortPA = CD1[SI]
-    CD2_sortPA = CD2[SI]
-    CD3_sortPA = CD3[SI]
-    Corners = np.zeros((np.shape(CD1_sortPA)[0] + 1, 3))
-    Corners[:-1, 0] = CD1_sortPA
-    Corners[-1, 0] = CD1_sortPA[0]
-    Corners[:-1, 1] = CD2_sortPA
-    Corners[-1, 1] = CD2_sortPA[0]
-    Corners[:-1, 2] = CD3_sortPA
-    Corners[-1, 2] = CD3_sortPA[0]
+    PA = sphere_dist_ang(CenLong, CenLat, VertLong, VertLat)[1]
+    SI = np.argsort(PA, kind="stable")  # MATLAB's sort is stable
+    Corners = np.column_stack([CD1[SI], CD2[SI], CD3[SI]])
+    Corners = np.vstack([Corners, Corners[:1]])
     Polevec = cross_fast(Corners[:-1, :], Corners[1:, :])
     [PolesLong, PolesLat] = cosined2coo(Polevec[:, 0], Polevec[:, 1], Polevec[:, 2])
     return PolesLong, PolesLat
