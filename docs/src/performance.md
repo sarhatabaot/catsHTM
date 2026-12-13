@@ -110,11 +110,18 @@ sources, each moved by about 4″, matched against wao-data's NVSS on the local 
 
 | Run | Radius | `match_objects` | Cone searches | Objects with a match |
 |---|---|---|---|---|
+| [2026-12-13, small radii]({{ site.repo }}/blob/master/benchmarks/match-objects-2026-12-13-small-radii.json), work machine | 1″ | **1.9 s** | 38 s | 445 |
+| same | 3″ | **1.8 s** | 40 s | 3,604 |
 | [2026-12-13]({{ site.repo }}/blob/master/benchmarks/match-objects-2026-12-13.json), work machine | 10″ | **2.0 s** | 48 s | 19,757 |
 | same | 60″ | **2.0 s** | 54 s | 31,531 |
 
 `match_objects` times are the median of three runs. For every object, its matches were
 the same as its cone search returned, and its nearest match the closest of those.
+
+Most of the time goes to finding and reading the trixels, so it hardly depends on the
+radius. Few objects match at 1″ because each was moved by about 4″ from its FIRST
+source; the larger radii test the matching itself more, with more sources in each
+circle.
 
 ## Machines
 

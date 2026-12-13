@@ -154,7 +154,7 @@ The units of the catalog columns are stored in the `numpy` array `colunits`
 `match_objects` finds, for each of your objects, its nearest source in each catalog (or all of them, with `nearest=False`), for all the objects at once. See [Match objects](docs/src/match-objects.md).
 
 ```python
->>> result = catsHTM.match_objects(ra, dec, ['GLADEplus', 'GAIAEDR3'], radius=10, coord_units='deg')
+>>> result = catsHTM.match_objects(ra, dec, ['GLADEplus', 'GAIAEDR3'], radius=3, coord_units='deg')
 >>> result['GLADEplus']['dist']   # arcsec; also 'object', 'n_within' and every catalog column
 ```
 

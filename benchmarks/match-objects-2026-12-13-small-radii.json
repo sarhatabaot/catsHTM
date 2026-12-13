@@ -1,0 +1,46 @@
+{
+  "machine": {
+    "date": "2026-12-13",
+    "cpu": "Intel(R) Core(TM) Ultra 7 155H",
+    "threads": 22,
+    "memory_gb": 47,
+    "limit": "2 CPUs, 6 GB, nice 10",
+    "load_average": 2.607421875,
+    "commit": "2a3bad5",
+    "python": "3.13.11",
+    "numpy": "2.5.1",
+    "h5py": "3.16.0",
+    "astropy": "8.0.3",
+    "pandas": "3.1.2"
+  },
+  "runs": [
+    {
+      "radius_arcsec": 1.0,
+      "objects": 50000,
+      "with_a_match": 445,
+      "matches": 445,
+      "match_objects_s": 1.8451970289461315,
+      "match_objects_runs_s": [
+        2.196773470030166,
+        1.8451970289461315,
+        1.7989406450651586
+      ],
+      "cone_search_loop_s": 38.129274601931684,
+      "objects_that_differ": 0
+    },
+    {
+      "radius_arcsec": 3.0,
+      "objects": 50000,
+      "with_a_match": 3604,
+      "matches": 3604,
+      "match_objects_s": 1.8382807279704139,
+      "match_objects_runs_s": [
+        1.8878573740366846,
+        1.8200233950046822,
+        1.8382807279704139
+      ],
+      "cone_search_loop_s": 39.67048272793181,
+      "objects_that_differ": 0
+    }
+  ]
+}
