@@ -137,3 +137,29 @@ def test_repeated_cone_search_uses_index_cache(tmp_path):
     finally:
         registry._REGISTRY.pop("CATA", None)
         registry._REGISTRY.pop("CATB", None)
+
+
+@pytest.mark.usefixtures("suppress_whitelist_warning")
+def test_missing_index_raises_and_is_not_cached(tmp_path):
+    """Regression: a missing index was cached as an empty array, so searches kept
+    failing after it appeared, e.g. when its drive was mounted."""
+    write_catshtm(tmp_path / "unmounted", "SYNTH", {})
+    mount = tmp_path / "mount"
+    ra, dec = math.radians(RA_DEG), math.radians(DEC_DEG)
+
+    def cone():
+        return catsHTM.cone_search("SYNTH", ra, dec, 10.0, catalogs_dir=str(mount))[0]
+
+    def match():
+        return catsHTM.match_objects(
+            [ra], [dec], "SYNTH", 10.0, coord_units="rad", catalogs_dir=str(mount)
+        )
+
+    for search in (cone, match):
+        with pytest.raises(FileNotFoundError, match="SYNTH_htm.hdf5 does not exist"):
+            search()
+    assert not catsHTM.reader.d
+
+    (tmp_path / "unmounted").rename(mount)
+    assert np.atleast_2d(cone()).shape[0] == 1
+    match()

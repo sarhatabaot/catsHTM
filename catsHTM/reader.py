@@ -299,7 +299,11 @@ def _load_index(index_path, VarName, verbose=False):
     if cache_key not in d:
         if verbose:
             print(f"I have not seen the index file corresponding to {VarName} yet")
-        d[cache_key] = class_HDF5.HDF5(index_path).load(VarName, numpy_array=True)
+        index = class_HDF5.HDF5(index_path).load(VarName, numpy_array=True, Verbose=False)
+        if index.size == 0:  # not cached, so that it is found once e.g. its drive is mounted
+            what = f"has no dataset {VarName}" if os.path.exists(index_path) else "does not exist"
+            raise FileNotFoundError(f"catsHTM: the index file {index_path} {what}")
+        d[cache_key] = index
     elif verbose:
         print(f"I have already loaded the index file corresponding to {VarName}")
     return d[cache_key]
